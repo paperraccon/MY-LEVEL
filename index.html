@@ -1166,6 +1166,31 @@ body:before,body:after{display:none!important}
 .storybook-scene:after{content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(0deg,#9e675e28,transparent);pointer-events:none}
 @media(max-width:760px){.storybook-room-art{min-height:245px}}
 
+
+/* Desktop composition: let the approved dashboard use the available viewport. */
+#app.wrap{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:16px clamp(14px,2vw,34px) 30px}
+#app .top{width:100%;min-width:0;grid-template-columns:minmax(180px,1.05fr) minmax(125px,.8fr) minmax(155px,.9fr) auto minmax(250px,1.3fr);gap:12px}
+#app .top>*{min-width:0}
+#app .top-music{min-width:0;grid-template-columns:auto minmax(0,1fr) auto}
+#app .music-info{min-width:0}
+#app .layout{width:100%;min-width:0;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:18px}
+#app .content,#app .storybook-dashboard{width:100%;min-width:0}
+#app .storybook-hero{grid-template-columns:minmax(260px,1.05fr) minmax(270px,1.15fr) minmax(175px,.62fr)}
+#app .storybook-scene{min-width:0}
+@media(max-width:1250px){
+ #app .top{grid-template-columns:minmax(170px,1fr) minmax(130px,.8fr) minmax(150px,.9fr) auto}
+ #app .top-music{grid-column:1/-1}
+ #app .layout{grid-template-columns:220px minmax(0,1fr)}
+ #app .storybook-hero{grid-template-columns:minmax(210px,1fr) minmax(250px,1.1fr)}
+ #app .hero-side{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ #app.wrap{padding:10px 10px 20px}
+ #app .top{grid-template-columns:1fr 1fr}
+ #app .layout{grid-template-columns:minmax(0,1fr)}
+ #app .storybook-hero{grid-template-columns:minmax(0,1fr)}
+}
+
 </style></head>
 <body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
