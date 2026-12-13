@@ -555,6 +555,63 @@ body:after{opacity:.42;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .profile-session-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px;padding:13px 4px;border-top:1px solid #ffffff14;color:#8294a9;font-size:11px}.profile-logout-link{border:0;background:transparent;color:#8e9db0;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.profile-logout-link:hover{color:#e2c47e}
 @media(max-width:980px){.music-player{grid-template-columns:38px minmax(0,1fr) auto}.music-volume{grid-column:2/4;grid-template-columns:auto minmax(70px,140px);align-items:center}.home-snowball{grid-template-columns:48px minmax(0,1fr)}.home-snowball-controls{grid-column:1/-1}}
 @media(max-width:600px){.music-player{grid-template-columns:30px minmax(0,1fr);gap:8px}.music-note{width:30px;height:32px}.music-controls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr}.music-controls .music-control{padding:7px 5px;font-size:10px}.music-volume{grid-column:1/-1;grid-template-columns:auto minmax(80px,1fr)}.music-progress-wrap span{font-size:9px}.home-snowball{grid-template-columns:42px minmax(0,1fr);padding:15px;gap:11px}.home-snowball-icon{width:42px;height:42px;font-size:25px;border-radius:14px}.home-snowball-copy h2{font-size:18px}.home-snowball-controls{grid-template-columns:1fr}.home-snowball-controls .field,.snowball-launch{width:100%}.profile-session-tools{font-size:10px}}
+
+/* MY-LEVEL — playful hand-drawn storybook theme */
+:root{color-scheme:light;--bg:#fff8e9;--panel:#fffdf6;--panel2:#fff0c9;--text:#34415a;--muted:#7b8190;--line:#34415a;--blue:#6bbce8;--gold:#f3bd4d;--green:#65bd8c;--red:#e77b78}
+html{background:#fff8e9}
+body{background-color:#fff8e9;background-image:radial-gradient(#e9dcbf 1px,transparent 1px);background-size:18px 18px;color:#34415a;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;letter-spacing:0}
+body:before{content:none}
+.wrap{max-width:1380px}
+.top{background:#fffdf6;border:3px solid #34415a;border-radius:22px;box-shadow:5px 6px 0 #34415a;backdrop-filter:none}
+.top:after{height:7px;left:14px;right:14px;bottom:7px;width:auto;border-radius:20px;background:repeating-linear-gradient(90deg,#f3bd4d 0 18px,#7dc8e8 18px 36px,#f49a91 36px 54px,#8bc99d 54px 72px)}
+.title{color:#34415a;font-weight:900;letter-spacing:-.04em;text-shadow:2px 2px 0 #f7d98b}
+.eyebrow{color:#7d7890;letter-spacing:.11em}
+.layout{gap:20px}
+.sidebar{background:#fffdf6;border:3px solid #34415a;border-radius:22px;box-shadow:5px 6px 0 #34415a}
+.sidebar:before{color:#9a7891}
+.navbtn{color:#536078;border-radius:14px;font-weight:800;border:2px solid transparent}
+.navbtn.active,.navbtn:hover{background:#ffedb9;border:2px solid #34415a;color:#34415a;box-shadow:3px 3px 0 #34415a;transform:rotate(-.5deg)}
+.nav-more{border-color:#e6d9bf}
+.nav-more summary{color:#6b7182}
+.panel{background:#fffdf6;border:3px solid #34415a;border-radius:23px;box-shadow:5px 6px 0 #34415a}
+.panel:before{content:"";position:absolute;inset:5px;border:1px dashed #e6d7b8;border-radius:16px;pointer-events:none}
+.panel h2,.panel h3{color:#34415a}
+.hero{background:#dff3ff;border:3px solid #34415a;box-shadow:5px 6px 0 #34415a}
+.hero:after{left:18px;right:18px;top:10px;height:7px;border-radius:10px;background:repeating-linear-gradient(90deg,#f4c65f 0 20px,#f39b91 20px 40px,#8bc99d 40px 60px,#8dc9e9 60px 80px)}
+.hero .level{color:#e69c37;text-shadow:2px 2px 0 #fff}
+.hero>div:nth-child(2){background:#fff8e8;border:2px dashed #7b8ba1;border-radius:17px}
+.btn{background:#f4bd4f;border:2px solid #34415a;border-radius:14px;color:#34415a;box-shadow:3px 4px 0 #34415a;text-transform:none;font-weight:900}
+.btn:hover{filter:brightness(1.04);transform:translate(-1px,-1px);box-shadow:4px 5px 0 #34415a}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 2px 0 #34415a}
+.btn.secondary{background:#dff2ff;border:2px solid #34415a;color:#34415a;box-shadow:3px 4px 0 #34415a}
+.btn.negative{background:#f6c1bd;border-color:#34415a;color:#6b3338}
+.field,select.field,textarea.field{background:#fffef9;border:2px solid #69788c;border-radius:12px;color:#34415a}
+.field:focus{outline:3px solid #f4c65f;border-color:#34415a}
+.action,.entry,.life-card,.goal-card,.metric,.rank,.member-admin-row{background:#fff8e8;border:2px solid #34415a;border-radius:16px}
+.action{color:#34415a;box-shadow:2px 3px 0 #d9c9a9}
+.action:hover{background:#e5f5ff;border-color:#34415a;transform:translateY(-2px) rotate(-.3deg)}
+.action small,.muted,.foot,.xp,.statval{color:#747b89}
+.bar,.statbar,.goal-progress{background:#e9dfcb;border:1px solid #34415a}
+.fill{background:repeating-linear-gradient(135deg,#7fc7e8 0 9px,#9ed8ef 9px 18px);box-shadow:none}
+.statfill{background:#85cda1}
+.level{color:#e4a53d}
+.metric strong{color:#df9d35}
+.life-card,.goal-card,.metric{box-shadow:2px 3px 0 #e1d3b8}
+.avatar{border:3px solid #34415a;background:#dff2ff;box-shadow:2px 3px 0 #c6b99f}
+.pill{background:#fff1c8;border:2px solid #34415a;color:#5f6472;border-radius:999px}
+.toast{background:#34415a;border:2px solid #fffdf6;border-radius:16px;box-shadow:3px 4px 0 #1d2b42}
+.winter-banner{background:#e1f3ff;border:2px dashed #34415a;border-radius:18px;color:#34415a}
+.winter-banner strong{color:#325a79}
+.auth .panel{background:#fffdf6;border:3px solid #34415a;border-radius:24px;box-shadow:6px 7px 0 #34415a}
+.auth h1{color:#34415a;text-shadow:2px 2px 0 #f7d98b;letter-spacing:-.04em}
+.authlink{color:#397fa9}
+.error{color:#bd4d58}
+.remove-action{background:#fff0ed;border:2px solid #34415a;border-radius:12px;color:#a24f57}
+.member-detail,.member-delete-confirm,.temporary-password,.appeal-reply{background:#fff7e5;border:2px dashed #8b8290;border-radius:16px}
+a{color:#397fa9}
+::selection{background:#f7d98b;color:#34415a}
+@media(max-width:850px){.top{border-radius:18px}.sidebar{border-radius:18px}}
+@media(prefers-reduced-motion:no-preference){.panel:nth-child(odd){transform:rotate(-.15deg)}.panel:nth-child(even){transform:rotate(.12deg)}.navbtn:hover{transform:rotate(-.6deg) translateY(-1px)}}
 </style></head>
 <body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
