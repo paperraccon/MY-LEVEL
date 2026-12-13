@@ -1206,6 +1206,17 @@ body:before,body:after{display:none!important}
 @media(max-width:850px){#app .achievement-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#app .achievement-grid{grid-template-columns:1fr}}
 
+
+/* Mobile override with the same specificity as the desktop shell. */
+@media(max-width:760px){
+ #app .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ #app .storybook-sidebar{min-height:0}
+ #app .sidebar-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .sidebar-mascot{display:none}
+ #app .top{grid-template-columns:1fr 1fr}
+ #app .top-music{grid-column:1/-1}
+}
+
 </style></head>
 <body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
