@@ -1500,7 +1500,7 @@ async function submitRecord(){
  if(from&&to&&to<from){toast('Время окончания не может быть раньше начала.');return}
  const button=$('recordSubmit');button.disabled=true;
  try{
-  const date=$('recordDate').value,time=from||'12:00',localStart=new Date(date+'T'+time+':00');
+  const date=$('recordDate').value,now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),time=from||(date===today?[String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join(':'):'12:00'),localStart=new Date(date+'T'+time+':00');
   const duration=from&&to?Math.round((new Date(date+'T'+to+':00').getTime()-localStart.getTime())/60000):null;
   const payload={title:pendingRecord.name,direction:pendingRecord.stat,goalId:pendingRecord.goalId||null,note:$('recordNote').value.trim(),happenedAt:localStart.toISOString(),durationMinutes:duration,idempotencyKey:crypto.randomUUID()};
   const r=await api('/api/activity',{method:'POST',body:JSON.stringify(payload)});
@@ -1513,8 +1513,8 @@ $('recordSubmit').onclick=submitRecord;$('recordCancel').onclick=()=>showView(pe
 
 $('actions').addEventListener('click',async e=>{
  const remove=e.target.closest('[data-remove-action]');if(remove){try{await api('/api/action-templates/'+remove.dataset.removeAction,{method:'DELETE'});await reloadWorkspace();renderActions();toast('Быстрое действие удалено')}catch(err){toast(err.message)}return}
- const recent=e.target.closest('[data-recent-action]');if(recent){const item=(data.log||[]).find(x=>String(x.id)===recent.dataset.recentAction);if(item)openRecord(item.title,item.direction,item.goal_id||null,'record');return}
- const b=e.target.closest('button[data-action]');if(!b)return;const a=(data.actions||[]).find(x=>String(x.id)===b.dataset.action);if(a)openRecord(a.title,a.direction,a.goal_id||null,'quick');
+ const recent=e.target.closest('[data-recent-action]');if(recent){const item=(data.log||[]).find(x=>String(x.id)===recent.dataset.recentAction);if(item){const goal=(data.goals||[]).find(g=>String(g.id)===String(item.goal_id));const goalId=goal&&(goal.status==='active'||goal.status==='paused')?item.goal_id:null;openRecord(item.title,item.direction,goalId,'record')}return}
+ const b=e.target.closest('button[data-action]');if(!b)return;const a=(data.actions||[]).find(x=>String(x.id)===b.dataset.action);if(a){const goal=(data.goals||[]).find(g=>String(g.id)===String(a.goal_id));const goalId=goal&&(goal.status==='active'||goal.status==='paused')?a.goal_id:null;openRecord(a.title,a.direction,goalId,'quick')}
 });
 $('createAction').onclick=async()=>{
  const name=$('customName').value.trim(),direction=$('customStat').value,goalId=$('customGoal').value||null,creationMode=$('actionMode').value;
