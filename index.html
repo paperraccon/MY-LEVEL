@@ -1395,6 +1395,12 @@ const directions=[
 ];
 const defaults=directions.map(d=>[d.name,0]);
 const directionName=key=>directions.find(d=>d.key===key)?.name||'Другое направление';
+function xpForLevel(level){return Math.round(40+6*(level-1)+0.5*(level-1)*(level-1))}
+function levelInfo(totalXp){
+ let remaining=Math.max(0,Number(totalXp)||0),level=1;
+ while(remaining>=xpForLevel(level)){remaining-=xpForLevel(level);level++}
+ return {level,within:remaining,needed:xpForLevel(level)};
+}
 const $=id=>document.getElementById(id);const inviteFromUrl=new URLSearchParams(location.search).get('invite')||'';let data={xp:0,stats:{},log:[],actions:[],goals:[],lifeAreas:{}},user=null,analyticsData=null,mode=inviteFromUrl?'register':'login',saveQueue=Promise.resolve();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
@@ -1602,22 +1608,7 @@ async function loadLeaderboard(){try{const r=await api('/api/leaderboard');$('le
 (async()=>{try{const r=await api('/api/me');await enter(r.user,false)}catch{if(!document.body.classList.contains('recovery-mode')){try{await loadAuth()}catch{showRecovery('Сайт пока недоступен. Как только он вернётся, мы обновим страницу.')}}}finally{if(!document.body.classList.contains('recovery-mode'))document.body.classList.remove('auth-checking')}})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}))}
 
-/* Live data for the approved storybook dashboard. */
-const storybookBaseRender=render;
-render=function(){
- storybookBaseRender();
- const li=levelInfo(data.xp||0);
- if($('homeLevel'))$('homeLevel').textContent=li.level;
- if($('homeXp'))$('homeXp').textContent=(data.xp||0)+' XP';
- if($('homeXpBar'))$('homeXpBar').style.width=(li.within/li.needed*100)+'%';
- if($('homeGoals')){
-  const goals=(data.goals||[]).filter(g=>g.status!=='done').slice(0,2);
-  $('homeGoals').textContent=goals.length?goals.map(g=>'🎯 '+(g.title||'Цель')).join(' · '):'Пока нет активных целей. Добавь первую!';
- }
- const areas=data.lifeAreas||{};
- const setArea=(id,key)=>{const el=$(id);if(!el)return;const score=Math.max(1,Math.min(5,Number(areas[key]?.score||3)));el.textContent=score.toLocaleString('ru-RU',{maximumFractionDigits:1})+'/5';const ring=el.parentElement?.querySelector('.ring');if(ring){ring.style.setProperty('--score',((score/5)*100)+'%');ring.setAttribute('aria-label','Состояние: '+score+' из 5')}};
- setArea('homeBody','body');setArea('homeHead','head');setArea('homeCareer','career');setArea('homeMind','mind');
-};
+/* Dashboard data is rendered from the normalized workspace model above. */
 const storybookBaseLeaderboard=loadLeaderboard;
 loadLeaderboard=async function(){
  await storybookBaseLeaderboard();
