@@ -817,7 +817,7 @@ body:after{
   background:linear-gradient(180deg,transparent,#78bd78aa 72%,#65ad6b);
   clip-path:ellipse(75% 65% at 50% 100%);
 }
-#app,#auth,.recovery-screen,.toast{position:relative;z-index:1}
+#app,#auth,.toast{position:relative;z-index:1}
 #app{isolation:isolate}
 .wrap{width:min(100%,1500px);max-width:1500px;margin:0 auto;padding:18px clamp(14px,3vw,42px) 76px;position:relative;z-index:1}
 .top{
@@ -1250,21 +1250,7 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 #auth h1{color:#383b7b;letter-spacing:.02em}
 #auth .eyebrow{color:#7275c5}
 #auth .btn{border-radius:13px;background:linear-gradient(180deg,#777fe0,#5969c7);box-shadow:0 4px 0 #4654a8}
-.recovery-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 10%,#fff 0,transparent 35%),linear-gradient(145deg,#edf4ff,#f7f0ff 55%,#ffefe3);color:#37365f}
-.recovery-inner{width:min(520px,100%);padding:38px 34px;text-align:center;border:1px solid #fff;border-radius:28px;background:#ffffffdf;box-shadow:0 22px 60px #45407825;backdrop-filter:blur(10px)}
-.recovery-scene{position:relative;width:170px;height:120px;margin:0 auto 15px;border-radius:26px;background:linear-gradient(145deg,#b7c9f0,#e9c5dc 65%,#f8d9b8);display:grid;place-items:center;overflow:hidden}
-.recovery-crown{font-size:62px;color:#fff0a8;text-shadow:0 5px 12px #49477b55;transform:translateY(-3px)}
-.recovery-star{position:absolute;top:14px;left:25px;color:#fff;font-size:24px}
-.recovery-cat{position:absolute;right:13px;bottom:2px;font-size:42px}
-.recovery-kicker{font-size:10px;font-weight:850;letter-spacing:.14em;color:#8586b7}
-.recovery-inner h1{margin:10px 0;color:#3b3b78;font-size:clamp(25px,5vw,36px)}
-.recovery-inner p{margin:0 auto 22px;max-width:360px;color:#77799c;line-height:1.6}
-.recovery-progress{height:9px;overflow:hidden;border-radius:99px;background:#e8e7f5;margin:0 auto 23px;max-width:260px}
-.recovery-progress i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b83df,#f5c46b);animation:recoveryTravel 1.8s ease-in-out infinite alternate}
-@keyframes recoveryTravel{from{transform:translateX(-20%)}to{transform:translateX(160%)}}
-.recovery-retry{border:0;border-radius:13px;padding:12px 20px;background:linear-gradient(180deg,#777fe0,#5969c7);color:white;font-weight:800;box-shadow:0 4px 0 #4654a8;cursor:pointer}
-@media(max-width:760px){#app .top{border-radius:17px}#app .storybook-sidebar{border-radius:17px}#app .panel{padding:17px}#app .home-snowball-controls{flex-wrap:wrap}}
-@media(max-width:430px){.recovery-inner{padding:28px 20px}}
+
 
 
 /* Three real growth directions and concrete goal steps. */
