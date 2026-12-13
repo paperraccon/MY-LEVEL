@@ -42,15 +42,29 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at)",
  "CREATE TABLE IF NOT EXISTS appeals (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,message TEXT NOT NULL,reply TEXT,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','answered')),created_at TIMESTAMPTZ NOT NULL DEFAULT now(),answered_at TIMESTAMPTZ)",
 
- "CREATE TABLE IF NOT EXISTS goals (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed','paused','archived')),deadline DATE,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),completed_at TIMESTAMPTZ)",
+ "CREATE TABLE IF NOT EXISTS goals (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed','paused','archived')),deadline DATE,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),completed_at TIMESTAMPTZ)",
  "CREATE INDEX IF NOT EXISTS goals_user_status_idx ON goals(user_id,status,created_at DESC)",
  "CREATE TABLE IF NOT EXISTS goal_steps (id BIGSERIAL PRIMARY KEY,goal_id BIGINT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,title TEXT NOT NULL,sort_order INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),completed_at TIMESTAMPTZ)",
  "CREATE INDEX IF NOT EXISTS goal_steps_goal_order_idx ON goal_steps(goal_id,sort_order,id)",
- "CREATE TABLE IF NOT EXISTS activity_events (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,step_id BIGINT REFERENCES goal_steps(id) ON DELETE SET NULL,goal_title TEXT NOT NULL DEFAULT '',source_type TEXT NOT NULL CHECK(source_type IN ('action','goal_step')),title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),note TEXT NOT NULL DEFAULT '',duration_minutes INTEGER CHECK(duration_minutes BETWEEN 0 AND 1440),occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),xp_awarded INTEGER NOT NULL DEFAULT 8 CHECK(xp_awarded>=0),idempotency_key TEXT,reversed_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),UNIQUE(user_id,idempotency_key))",
+ "CREATE TABLE IF NOT EXISTS activity_events (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,step_id BIGINT REFERENCES goal_steps(id) ON DELETE SET NULL,goal_title TEXT NOT NULL DEFAULT '',source_type TEXT NOT NULL CHECK(source_type IN ('action','goal_step')),title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),note TEXT NOT NULL DEFAULT '',duration_minutes INTEGER CHECK(duration_minutes BETWEEN 0 AND 1440),occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),xp_awarded INTEGER NOT NULL DEFAULT 8 CHECK(xp_awarded>=0),idempotency_key TEXT,reversed_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),UNIQUE(user_id,idempotency_key))",
  "CREATE INDEX IF NOT EXISTS activity_events_user_date_idx ON activity_events(user_id,occurred_at DESC) WHERE reversed_at IS NULL",
  "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
- "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+ "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
+ "DO $$ BEGIN
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='goals'::regclass AND conname='goals_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
+  ALTER TABLE goals DROP CONSTRAINT IF EXISTS goals_direction_check;
+  ALTER TABLE goals ADD CONSTRAINT goals_direction_check CHECK(direction IN ('body','career_money','mind','development'));
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='activity_events'::regclass AND conname='activity_events_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
+  ALTER TABLE activity_events DROP CONSTRAINT IF EXISTS activity_events_direction_check;
+  ALTER TABLE activity_events ADD CONSTRAINT activity_events_direction_check CHECK(direction IN ('body','career_money','mind','development'));
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='action_templates'::regclass AND conname='action_templates_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
+  ALTER TABLE action_templates DROP CONSTRAINT IF EXISTS action_templates_direction_check;
+  ALTER TABLE action_templates ADD CONSTRAINT action_templates_direction_check CHECK(direction IN ('body','career_money','mind','development'));
+ END IF;
+END $$",
  ].join(";"));
 }
 async function handle(req,res) {
@@ -96,7 +110,7 @@ async function handle(req,res) {
  if(route==="/api/goals"&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,120),description=clean(b.description,1000),direction=clean(b.direction,30),deadline=clean(b.deadline,10);
   if(title.length<2)return send(res,400,{error:"Название цели должно содержать хотя бы два символа."});
-  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери одно из трёх направлений."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери одну из четырёх сфер."});
   if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline))return send(res,400,{error:"Проверь дату цели."});
   const r=await pool.query("INSERT INTO goals(user_id,title,description,direction,deadline) VALUES($1,$2,$3,$4,$5) RETURNING id,title,description,direction,status,deadline,created_at,updated_at,completed_at",[u.id,title,description,direction,deadline||null]);
   return send(res,201,{goal:{...r.rows[0],steps:[]}});
@@ -148,7 +162,7 @@ async function handle(req,res) {
  if(route==="/api/action-templates"&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,100),direction=clean(b.direction,30),goalId=b.goalId?Number(b.goalId):null;
   if(title.length<2)return send(res,400,{error:"Название действия должно содержать хотя бы два символа."});
-  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери направление действия."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери сферу действия."});
   if(goalId!==null&&(!Number.isSafeInteger(goalId)||goalId<1))return send(res,400,{error:"Некорректная цель."});
   if(goalId!==null){const g=await pool.query("SELECT id FROM goals WHERE id=$1 AND user_id=$2 AND status IN ('active','paused')",[goalId,u.id]);if(!g.rowCount)return send(res,404,{error:"Связанная цель не найдена."})}
   const count=await pool.query("SELECT count(*)::int AS n FROM action_templates WHERE user_id=$1",[u.id]);if(count.rows[0].n>=40)return send(res,409,{error:"Слишком много быстрых действий. Удали те, которыми больше не пользуешься."});
@@ -158,7 +172,7 @@ async function handle(req,res) {
  if(route==="/api/activity"&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,120),direction=clean(b.direction,30),note=clean(b.note,1000),goalId=b.goalId?Number(b.goalId):null,duration=b.durationMinutes===null||b.durationMinutes===undefined?null:Number(b.durationMinutes),idempotencyKey=clean(b.idempotencyKey,100);
   if(title.length<2)return send(res,400,{error:"Название выполненного действия слишком короткое."});
-  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери одно из трёх направлений."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери одну из четырёх сфер."});
   if(duration!==null&&(!Number.isInteger(duration)||duration<0||duration>1440))return send(res,400,{error:"Продолжительность должна быть от 0 до 1440 минут."});
   if(goalId!==null&&(!Number.isSafeInteger(goalId)||goalId<1))return send(res,400,{error:"Некорректная цель."});
   let goalTitle="";if(goalId!==null){const g=await pool.query("SELECT title,direction FROM goals WHERE id=$1 AND user_id=$2 AND status IN ('active','paused')",[goalId,u.id]);if(!g.rowCount)return send(res,404,{error:"Связанная цель не найдена или уже завершена."});goalTitle=g.rows[0].title;if(g.rows[0].direction!==direction)return send(res,400,{error:"Действие и цель должны относиться к одному направлению."})}
@@ -179,7 +193,7 @@ async function handle(req,res) {
    pool.query("SELECT DISTINCT (occurred_at AT TIME ZONE $2)::date AS day FROM activity_events WHERE user_id=$1 AND reversed_at IS NULL AND occurred_at>=now()-interval '60 days' ORDER BY day DESC",[u.id,tz])
   ]);
   const base=summary.rows[0]||{},directionRows=byDirection.rows,stepRows=steps.rows,goalCounts=goals.rows[0]||{};
-  const directions=["body","career_money","mind"].map(key=>{const a=directionRows.find(x=>x.direction===key)||{},s=stepRows.find(x=>x.direction===key)||{};return {key,actions7d:a.actions7d||0,minutes7d:a.minutes7d||0,steps7d:a.steps7d||0,totalSteps:s.total||0,completedSteps:s.completed||0}});
+  const directions=["body","career_money","mind","development"].map(key=>{const a=directionRows.find(x=>x.direction===key)||{},s=stepRows.find(x=>x.direction===key)||{};return {key,actions7d:a.actions7d||0,minutes7d:a.minutes7d||0,steps7d:a.steps7d||0,totalSteps:s.total||0,completedSteps:s.completed||0}});
   const activeDates=new Set(recentDates.rows.map(x=>String(x.day).slice(0,10)));
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const today=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;
