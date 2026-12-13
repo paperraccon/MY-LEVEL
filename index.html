@@ -1521,7 +1521,8 @@ function renderHabits(){
  const list=data.habits||[],target=$('habitList');if(!target)return;
  target.innerHTML=list.length?list.map(x=>{
   const count=Number(x.week_count||0),goal=Number(x.target_per_week||7),pct=Math.min(100,Math.round(count/goal*100));
-  return '<article class="goal-card habit-card"><div class="goal-card-head"><div><h3>'+esc(x.title)+'</h3><p>'+directionName(x.direction)+' · '+(x.status==='paused'?'На паузе':goal+' раз(а) в неделю')+'</p></div><div class="goal-tools"><button class="goal-tool" data-habit-pause="'+x.id+'" type="button">'+(x.status==='paused'?'▶ Возобновить':'Ⅱ Пауза')+'</button></div></div><div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="stathead"><span class="muted">'+count+' из '+goal+' за последние 7 дней</span><strong>'+pct+'%</strong></div><button class="btn '+(x.completed_today?'secondary':'')+'" data-habit-check="'+x.id+'" type="button" '+(x.completed_today||x.status==='paused'?'disabled':'')+'>'+(x.completed_today?'✓ Сегодня выполнено':x.status==='paused'?'На паузе':'Отметить выполнение · +8 XP')+'</button></article>';
+  const options=[1,3,5,7].map(n=>'<option value="'+n+'" '+(goal===n?'selected':'')+'>'+n+' раз(а) в неделю</option>').join('');
+  return '<article class="goal-card habit-card"><div class="goal-card-head"><div><h3>'+esc(x.title)+'</h3><p>'+directionName(x.direction)+' · '+(x.status==='paused'?'На паузе':goal+' раз(а) в неделю')+'</p></div><div class="goal-tools"><button class="goal-tool" data-habit-pause="'+x.id+'" type="button">'+(x.status==='paused'?'▶ Возобновить':'Ⅱ Пауза')+'</button></div></div><div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="stathead"><span class="muted">'+count+' из '+goal+' за последние 7 дней</span><strong>'+pct+'%</strong></div><button class="btn '+(x.completed_today?'secondary':'')+'" data-habit-check="'+x.id+'" type="button" '+(x.completed_today||x.status==='paused'?'disabled':'')+'>'+(x.completed_today?'✓ Сегодня выполнено':x.status==='paused'?'На паузе':'Отметить выполнение · +8 XP')+'</button><details class="goal-edit"><summary>✎ Изменить привычку</summary><form class="habit-edit-form" data-habit-edit-form="'+x.id+'"><input class="field" name="title" maxlength="120" value="'+esc(x.title)+'" required><div class="row"><select class="field" name="direction"><option value="body" '+(x.direction==='body'?'selected':'')+'>Тело</option><option value="mind" '+(x.direction==='mind'?'selected':'')+'>Голова</option><option value="career_money" '+(x.direction==='career_money'?'selected':'')+'>Карьера и деньги</option><option value="development" '+(x.direction==='development'?'selected':'')+'>Развитие</option></select><select class="field" name="targetPerWeek">'+options+'</select></div><div class="row"><button class="btn secondary" type="submit">Сохранить</button><button class="goal-tool" type="button" data-habit-edit-close>Отмена</button></div></form></details></article>';
  }).join(''):'<div class="empty">Добавь одну привычку, которую действительно сможешь повторять.</div>';
 }
 function renderAnalytics(){
@@ -1543,7 +1544,16 @@ $('habitCreateForm').addEventListener('submit',async e=>{
  try{await api('/api/habits',{method:'POST',body:JSON.stringify({title,direction,targetPerWeek})});$('habitTitle').value='';await reloadWorkspace();renderActions();render();toast('Привычка добавлена')}
  catch(err){toast(err.message)}finally{button.disabled=false}
 });
+$('habitList').addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-habit-edit-form]');if(!form)return;e.preventDefault();
+ const button=form.querySelector('button[type="submit"]'),values=Object.fromEntries(new FormData(form).entries());
+ values.targetPerWeek=Number(values.targetPerWeek);button.disabled=true;
+ try{await api('/api/habits/'+form.dataset.habitEditForm,{method:'PATCH',body:JSON.stringify(values)});await reloadWorkspace();renderActions();render();toast('Привычка обновлена')}
+ catch(err){toast(err.message)}finally{button.disabled=false}
+});
 $('habitList').addEventListener('click',async e=>{
+ const closeEdit=e.target.closest('[data-habit-edit-close]');if(closeEdit){const details=closeEdit.closest('details');if(details)details.open=false;return}
+
  const check=e.target.closest('[data-habit-check]');if(check){check.disabled=true;try{await api('/api/habits/'+check.dataset.habitCheck+'/check',{method:'POST',body:'{}'});await reloadWorkspace();renderActions();render();toast('+8 XP · привычка выполнена')}catch(err){toast(err.message);check.disabled=false}return}
  const pause=e.target.closest('[data-habit-pause]');if(pause){pause.disabled=true;try{await api('/api/habits/'+pause.dataset.habitPause+'/pause',{method:'POST',body:'{}'});await reloadWorkspace();renderActions();toast('Статус привычки обновлён')}catch(err){toast(err.message)}finally{pause.disabled=false}}
 });
