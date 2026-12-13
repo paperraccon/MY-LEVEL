@@ -184,10 +184,10 @@ a{color:#65c8f4}
 <section class="music-panel" id="musicPanel" aria-label="Музыка">
   <div class="music-heading"><div><strong>♫ Музыка</strong><div class="muted">Твоя музыка из Яндекс Музыки</div></div><button class="btn secondary" id="musicEdit" type="button">Добавить / изменить</button></div>
   <form class="music-form hidden" id="musicForm">
-    <label for="musicUrl">Вставь ссылку «HTML-код» из меню «Поделиться» в Яндекс Музыке</label>
-    <input class="field" id="musicUrl" type="url" inputmode="url" placeholder="https://music.yandex.ru/iframe/#track/…" autocomplete="url">
-    <div class="row"><button class="btn" type="submit">Сохранить плеер</button><button class="btn secondary" id="musicCancel" type="button">Отмена</button></div>
-    <div class="foot">Подойдёт именно ссылка iframe, не обычная ссылка на страницу трека.</div>
+    <label for="musicUrl">Вставь обычную ссылку на трек или плейлист из Яндекс Музыки</label>
+    <input class="field" id="musicUrl" type="text" inputmode="url" placeholder="Скопируй ссылку и вставь сюда" autocomplete="url">
+    <div class="row"><button class="btn" type="submit">Включить музыку</button><button class="btn secondary" id="musicCancel" type="button">Отмена</button></div>
+    <div class="foot">Можно вставить даже весь HTML-код — сайт сам найдёт нужную ссылку.</div>
   </form>
   <div id="musicPlayer" class="music-player"><div class="empty">Добавь ссылку на трек или плейлист — здесь появится настоящий плеер.</div></div>
   <div class="music-error" id="musicError" role="status"></div>
@@ -273,22 +273,30 @@ function renderYandexMusic(){
 }
 $('musicEdit').onclick=()=>{$('musicForm').classList.remove('hidden');$('musicUrl').value=data?.musicEmbedUrl||'';$('musicUrl').focus()};
 $('musicCancel').onclick=()=>{$('musicForm').classList.add('hidden');$('musicError').textContent=''};
+function getYandexEmbed(value){
+  let raw=String(value||'').trim();
+  const iframeSrc=raw.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  if(iframeSrc)raw=iframeSrc[1].replace(/&amp;/g,'&');
+  let u;try{u=new URL(raw)}catch{return null}
+  if(u.protocol!=='https:'||!/(^|\\.)yandex\\.ru$/i.test(u.hostname))return null;
+  if(u.hostname==='music.yandex.ru'&&u.pathname.startsWith('/iframe/'))return u.href;
+  const playlist=u.pathname.match(/^\/users\/([^/]+)\/playlists\/(\d+)/i);
+  if(playlist)return 'https://music.yandex.ru/iframe/playlist/'+encodeURIComponent(playlist[1])+'/'+playlist[2];
+  const track=u.pathname.match(/^\/album\/(\d+)\/track\/(\d+)/i);
+  if(track)return 'https://music.yandex.ru/iframe/#track/'+track[2]+'/album/'+track[1];
+  return null;
+}
 $('musicForm').onsubmit=async e=>{
   e.preventDefault();
-  const raw=$('musicUrl').value.trim();
-  let parsed;
-  try{parsed=new URL(raw)}catch{$('musicError').textContent='Проверь ссылку. Нужен адрес iframe из Яндекс Музыки.';return}
-  if(parsed.protocol!=='https:'||parsed.hostname!=='music.yandex.ru'||!parsed.pathname.startsWith('/iframe/')){
-    $('musicError').textContent='Это не ссылка встроенного плеера. Вставь URL из «Поделиться → HTML-код».';
-    return;
-  }
-  data.musicEmbedUrl=parsed.href;
+  const embed=getYandexEmbed($('musicUrl').value);
+  if(!embed){$('musicError').textContent='Не смог найти трек или плейлист. Скопируй ссылку через «Поделиться» в Яндекс Музыке.';return}
+  data.musicEmbedUrl=embed;
   save();
   await saveQueue;
   renderYandexMusic();
   $('musicForm').classList.add('hidden');
   $('musicError').textContent='';
-  toast('Плеер Яндекс Музыки сохранён');
+  toast('Музыка подключена');
 };
 $('musicToggle')?.remove();
 
