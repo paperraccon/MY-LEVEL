@@ -455,25 +455,32 @@ textarea.field{min-height:96px}
 }
 
 
-/* Calm recovery screen */
-.recovery-screen{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:24px;background:#090f1d;color:#eef4ff;text-align:center}
+/* Recovery screen follows the MY-LEVEL account dashboard */
+.recovery-screen{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:22px;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#1a2c54 0,transparent 42%),radial-gradient(circle at 8% 70%,#102347 0,transparent 34%),linear-gradient(145deg,#0b1530,#0a1020 72%,#0b1428);color:#f1f5fc;text-align:center}
+.recovery-screen:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#dceaff 99%,transparent),radial-gradient(2px 2px at 72% 36%,#dceaff 99%,transparent),radial-gradient(3px 3px at 43% 82%,#dceaff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 72%,#dceaff 99%,transparent);background-size:370px 290px}
 body.auth-checking .recovery-screen,body.recovery-mode .recovery-screen{display:grid}
-.recovery-inner{width:min(100%,360px);display:grid;justify-items:center;gap:12px}
-.recovery-mark{width:112px;height:112px;display:grid;place-items:center;position:relative;margin-bottom:8px;border:1px solid #263954;border-radius:32px;background:linear-gradient(145deg,#142440,#0e192c);box-shadow:0 18px 55px #0006}
-.recovery-emoji{font-size:52px;display:block;animation:repair-bob 1.8s ease-in-out infinite}
-.recovery-wrench{position:absolute;font-size:25px;right:9px;bottom:8px;transform-origin:70% 70%;animation:repair-turn 1.4s ease-in-out infinite}
-.recovery-dots{display:flex;gap:6px;margin-top:3px}
+.recovery-inner{position:relative;width:min(100%,680px);display:grid;justify-items:center;gap:15px;padding:38px 34px;border:1px solid #263d5b;border-radius:22px;background:linear-gradient(145deg,#101a2bfa,#0c1422fa);box-shadow:0 20px 60px #02081799}
+.recovery-inner:before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;background:linear-gradient(90deg,#35c2f7,#647dff,transparent)}
+.recovery-brand{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #1e2d45;text-align:left}
+.recovery-brand strong{font-size:19px;letter-spacing:.04em;color:#f5f8ff}
+.recovery-brand span{font-size:10px;font-weight:800;letter-spacing:.16em;color:#7e9bc0;text-transform:uppercase}
+.recovery-mark{width:124px;height:124px;display:grid;place-items:center;position:relative;margin:10px 0 2px;border:1px solid #315078;border-radius:27px;background:linear-gradient(145deg,#172b48,#0e192c);box-shadow:0 18px 55px #0006,0 0 35px #36b9f422}
+.recovery-emoji{font-size:58px;display:block;animation:repair-bob 1.8s ease-in-out infinite}
+.recovery-wrench{position:absolute;font-size:27px;right:9px;bottom:8px;transform-origin:70% 70%;animation:repair-turn 1.4s ease-in-out infinite}
+.recovery-eyebrow{font-size:10px;font-weight:850;letter-spacing:.18em;color:#7ea4d4;text-transform:uppercase}
+.recovery-dots{display:flex;gap:6px;margin-top:1px}
 .recovery-dots i{width:6px;height:6px;border-radius:50%;background:#75b9ff;animation:repair-pulse 1s ease-in-out infinite}
 .recovery-dots i:nth-child(2){animation-delay:.15s}.recovery-dots i:nth-child(3){animation-delay:.3s}
-.recovery-screen h1{font-size:25px;letter-spacing:-.04em;margin:4px 0 0}.recovery-screen p{margin:0;color:#91a5c1;font-size:14px;line-height:1.55}
-.recovery-retry{margin-top:12px;border:1px solid #35557e;border-radius:12px;padding:11px 20px;background:#172b48;color:#eaf4ff;font:inherit;font-weight:650;cursor:pointer}
-.recovery-retry:hover{background:#203b60}
+.recovery-screen h1{font-size:clamp(27px,5vw,38px);letter-spacing:-.04em;margin:0;color:#f0f5ff}.recovery-screen p{max-width:440px;margin:0;color:#9eacc2;font-size:14px;line-height:1.6}
+.recovery-retry{margin-top:7px;border:1px solid #6bbdff;border-radius:12px;padding:12px 22px;background:linear-gradient(115deg,#3974ff,#2daeea);color:white;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #236ad83b}
+.recovery-retry:hover{filter:brightness(1.12);transform:translateY(-1px)}
 @keyframes repair-bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}
 @keyframes repair-turn{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(35deg)}}
 @keyframes repair-pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@media(max-width:520px){.recovery-inner{padding:27px 20px;border-radius:19px}.recovery-mark{width:108px;height:108px}.recovery-emoji{font-size:50px}.recovery-brand strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.recovery-emoji,.recovery-wrench,.recovery-dots i{animation:none}}
 </style></head>
-<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-mark" aria-hidden="true"><span class="recovery-emoji">🛠️</span><span class="recovery-wrench">🔧</span></div><h1>Сайт упал духом</h1><p id="recoveryMessage">Ничего страшного. Уже приводим всё в порядок.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
+<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-brand"><div><span>Личная RPG-система</span><br><strong>МОЙ ПРАЙМ</strong></div><span>Восстановление</span></div><div class="recovery-mark" aria-hidden="true"><span class="recovery-emoji">🛠️</span><span class="recovery-wrench">🔧</span></div><div class="recovery-eyebrow">Небольшая техническая пауза</div><h1>Сайт упал духом</h1><p id="recoveryMessage">Ничего страшного. Уже приводим всё в порядок.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
 <main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
 <form id="authForm">
