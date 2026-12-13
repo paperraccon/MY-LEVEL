@@ -114,10 +114,25 @@ async function handle(req,res) {
  const stepToggleMatch=route.match(new RegExp("^/api/steps/(\\d+)/toggle$"));
  if(stepToggleMatch&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const stepId=Number(stepToggleMatch[1]);if(!Number.isSafeInteger(stepId)||stepId<1)return send(res,400,{error:"Некорректный шаг."});
-  const c=await pool.connect();try{await c.query("BEGIN");const found=await c.query("SELECT s.id,s.goal_id,s.title,s.completed_at,g.user_id,g.direction,g.title AS goal_title FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE s.id=$1 AND g.user_id=$2 FOR UPDATE OF s,g",[stepId,u.id]);if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Шаг не найден."})}const step=found.rows[0];
-   if(step.completed_at){await c.query("UPDATE goal_steps SET completed_at=NULL,updated_at=now() WHERE id=$1",[stepId]);await c.query("UPDATE activity_events SET reversed_at=now() WHERE id=(SELECT id FROM activity_events WHERE step_id=$1 AND user_id=$2 AND source_type='goal_step' AND reversed_at IS NULL ORDER BY occurred_at DESC,id DESC LIMIT 1)",[stepId,u.id]);await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);}
-   else{await c.query("INSERT INTO activity_events(user_id,goal_id,step_id,goal_title,source_type,title,direction,xp_awarded) VALUES($1,$2,$3,$4,'goal_step',$5,$6,8)",[u.id,step.goal_id,stepId,step.goal_title,step.title,step.direction]);await c.query("UPDATE goal_steps SET completed_at=now(),updated_at=now() WHERE id=$1",[stepId]);const totals=await c.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE completed_at IS NOT NULL)::int AS done FROM goal_steps WHERE goal_id=$1",[step.goal_id]);if(totals.rows[0].total>0&&totals.rows[0].total===totals.rows[0].done)await c.query("UPDATE goals SET status='completed',completed_at=now(),updated_at=now() WHERE id=$1",[step.goal_id]);else await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);}
-   await c.query("COMMIT");return send(res,200,{ok:true,completed:!step.completed_at});
+  const requestBody=await body(req),c=await pool.connect();
+  try{
+   await c.query("BEGIN");
+   const found=await c.query("SELECT s.id,s.goal_id,s.title,s.completed_at,g.user_id,g.direction,g.title AS goal_title FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE s.id=$1 AND g.user_id=$2 FOR UPDATE OF s,g",[stepId,u.id]);
+   if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Шаг не найден."})}
+   const step=found.rows[0],current=Boolean(step.completed_at),desired=typeof requestBody.completed==="boolean"?requestBody.completed:!current;
+   if(desired===current){await c.query("COMMIT");return send(res,200,{ok:true,completed:current,unchanged:true})}
+   if(!desired){
+    await c.query("UPDATE goal_steps SET completed_at=NULL,updated_at=now() WHERE id=$1",[stepId]);
+    await c.query("UPDATE activity_events SET reversed_at=now() WHERE id=(SELECT id FROM activity_events WHERE step_id=$1 AND user_id=$2 AND source_type='goal_step' AND reversed_at IS NULL ORDER BY occurred_at DESC,id DESC LIMIT 1)",[stepId,u.id]);
+    await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);
+   }else{
+    await c.query("INSERT INTO activity_events(user_id,goal_id,step_id,goal_title,source_type,title,direction,xp_awarded) VALUES($1,$2,$3,$4,'goal_step',$5,$6,8)",[u.id,step.goal_id,stepId,step.goal_title,step.title,step.direction]);
+    await c.query("UPDATE goal_steps SET completed_at=now(),updated_at=now() WHERE id=$1",[stepId]);
+    const totals=await c.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE completed_at IS NOT NULL)::int AS done FROM goal_steps WHERE goal_id=$1",[step.goal_id]);
+    if(totals.rows[0].total>0&&totals.rows[0].total===totals.rows[0].done)await c.query("UPDATE goals SET status='completed',completed_at=now(),updated_at=now() WHERE id=$1",[step.goal_id]);
+    else await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);
+   }
+   await c.query("COMMIT");return send(res,200,{ok:true,completed:desired});
   }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
  }
  const stepDeleteMatch=route.match(new RegExp("^/api/steps/(\\d+)$"));
