@@ -1260,6 +1260,13 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 #app .ring-item small{font-size:10px;line-height:1.35;max-width:110px}
 #app .goal-card{min-width:0}
 #app .goal-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+ #app .goal-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+ #app .goal-tool{border:1px solid #dfe4f2;border-radius:10px;background:#fff;padding:6px 9px;color:#52617d;font:inherit;font-size:12px;cursor:pointer}
+ #app .goal-edit{margin-top:10px;border-top:1px solid #e8eaf2;padding-top:9px}
+ #app .goal-edit summary{cursor:pointer;color:#62718d;font-size:13px;font-weight:650}
+ #app .goal-edit-form{display:grid;gap:8px;margin-top:10px}
+ #app .goal-edit-form .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #app .goal-edit-form .field{min-width:0}
 #app .goal-delete{flex:0 0 30px;width:30px;height:30px;border:1px solid #e8dfea;border-radius:10px;background:#fff;color:#9a7890;font-size:19px;cursor:pointer}
 #app .goal-description{margin:8px 0;color:#7a7b9d;font-size:12px;line-height:1.5}
 #app .goal-step-list{display:grid;gap:7px;margin:12px 0}
@@ -1280,7 +1287,7 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 #app .week-bar i{display:block;width:100%;min-height:2px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#8c92e9,#61c6a4)}
 #app .week-day small{font-size:10px;color:#8284a5}
 #app .week-day b{font-size:10px;color:#55578d}
-@media(max-width:600px){#app .goal-step-add{grid-template-columns:1fr}#app .week-bars{gap:5px}}
+@media(max-width:600px){#app .goal-step-add{grid-template-columns:1fr}#app .goal-edit-form .row{grid-template-columns:1fr}#app .week-bars{gap:5px}}
 
 </style></head>
 <body><main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
@@ -1502,7 +1509,9 @@ function renderGoals(){
   const steps=g.steps||[],done=steps.filter(s=>s.completed_at).length,pct=steps.length?Math.round(done/steps.length*100):0;
   const status=g.status==='completed'?'Завершена':g.status==='paused'?'На паузе':'В процессе';
   const stepHtml=steps.length?'<div class="goal-step-list">'+steps.map(s=>'<div class="goal-step '+(s.completed_at?'done':'')+'"><button class="step-toggle" data-step-toggle="'+s.id+'" data-completed="'+(s.completed_at?'true':'false')+'" type="button" aria-label="'+(s.completed_at?'Отменить выполнение':'Отметить выполненным')+'">'+(s.completed_at?'✓':'○')+'</button><span>'+esc(s.title)+'</span><button class="step-remove" data-step-remove="'+s.id+'" type="button" aria-label="Удалить шаг">×</button></div>').join('')+'</div>':'<p class="goal-no-steps">Пока нет шагов. Добавь первое действие, которое реально можно выполнить.</p>';
-  return '<article class="goal-card"><div class="goal-card-head"><div><h3>'+esc(g.title)+'</h3><p>'+directionName(g.direction)+' · '+status+(g.deadline?' · до '+esc(String(g.deadline).slice(0,10)):'')+'</p></div><button class="goal-delete" data-goal-delete="'+g.id+'" type="button" aria-label="Удалить цель">×</button></div>'+(g.description?'<p class="goal-description">'+esc(g.description)+'</p>':'')+(steps.length?'<div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="stathead"><span class="muted">'+done+' из '+steps.length+' конкретных шагов</span><strong>'+pct+'%</strong></div>':'')+stepHtml+'<form class="goal-step-add" data-goal-step-form="'+g.id+'"><input class="field" name="stepTitle" maxlength="140" placeholder="Следующий маленький шаг" required><button class="btn secondary" type="submit">＋ Добавить</button></form></article>';
+  const pauseButton=g.status==='completed'?'':'<button class="goal-tool" data-goal-pause="'+g.id+'" type="button">'+(g.status==='paused'?'▶ Возобновить':'Ⅱ Пауза')+'</button>';
+  const editForm='<details class="goal-edit"><summary>✎ Редактировать цель</summary><form class="goal-edit-form" data-goal-edit-form="'+g.id+'"><input class="field" name="title" maxlength="120" value="'+esc(g.title)+'" required><textarea class="field" name="description" rows="2" maxlength="1000" placeholder="Описание">'+esc(g.description||'')+'</textarea><div class="row"><select class="field" name="direction"><option value="body" '+(g.direction==='body'?'selected':'')+'>Тело</option><option value="mind" '+(g.direction==='mind'?'selected':'')+'>Голова</option><option value="career_money" '+(g.direction==='career_money'?'selected':'')+'>Карьера и деньги</option><option value="development" '+(g.direction==='development'?'selected':'')+'>Развитие</option></select><input class="field" name="deadline" type="date" value="'+esc(g.deadline?String(g.deadline).slice(0,10):'')+'"></div><div class="row"><button class="btn secondary" type="submit">Сохранить</button><button class="goal-tool" type="button" data-edit-close>Отмена</button></div></form></details>';
+  return '<article class="goal-card"><div class="goal-card-head"><div><h3>'+esc(g.title)+'</h3><p>'+directionName(g.direction)+' · '+status+(g.deadline?' · до '+esc(String(g.deadline).slice(0,10)):'')+'</p></div><div class="goal-tools">'+pauseButton+'<button class="goal-delete" data-goal-delete="'+g.id+'" type="button" aria-label="Удалить цель">×</button></div></div>'+(g.description?'<p class="goal-description">'+esc(g.description)+'</p>':'')+(steps.length?'<div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="stathead"><span class="muted">'+done+' из '+steps.length+' конкретных шагов</span><strong>'+pct+'%</strong></div>':'')+stepHtml+editForm+'<form class="goal-step-add" data-goal-step-form="'+g.id+'"><input class="field" name="stepTitle" maxlength="140" placeholder="Следующий маленький шаг" required><button class="btn secondary" type="submit">＋ Добавить</button></form></article>';
  }).join(''):'<div class="empty">Начни с одной понятной цели. Затем добавь к ней первый маленький шаг.</div>';
 }
 function renderAnalytics(){
@@ -1519,13 +1528,17 @@ $('createGoal').onclick=async()=>{
  catch(e){toast(e.message)}finally{button.disabled=false}
 };
 $('goalList').addEventListener('submit',async e=>{
+ const edit=formTarget(e.target,'[data-goal-edit-form]');if(edit){e.preventDefault();const button=edit.querySelector('button[type="submit"]');button.disabled=true;const values=Object.fromEntries(new FormData(edit).entries());try{await api('/api/goals/'+edit.dataset.goalEditForm,{method:'PATCH',body:JSON.stringify(values)});await reloadWorkspace();renderGoals();render();renderActions();toast('Цель обновлена')}catch(err){toast(err.message)}finally{button.disabled=false}return}
  const form=e.target.closest('[data-goal-step-form]');if(!form)return;e.preventDefault();
  const input=form.querySelector('[name="stepTitle"]'),title=input.value.trim();if(title.length<2){toast('Опиши шаг конкретнее');return}
  const button=form.querySelector('button');button.disabled=true;
  try{await api('/api/goals/'+form.dataset.goalStepForm+'/steps',{method:'POST',body:JSON.stringify({title})});await reloadWorkspace();renderGoals();render();toast('Шаг добавлен')}
  catch(err){toast(err.message)}finally{button.disabled=false}
 });
+function formTarget(target,selector){return target.closest(selector)}
 $('goalList').addEventListener('click',async e=>{
+ const closeEdit=e.target.closest('[data-edit-close]');if(closeEdit){const details=closeEdit.closest('details');if(details)details.open=false;return}
+ const pause=e.target.closest('[data-goal-pause]');if(pause){pause.disabled=true;try{const r=await api('/api/goals/'+pause.dataset.goalPause+'/pause',{method:'POST',body:'{}'});await reloadWorkspace();renderGoals();render();toast(r.status==='paused'?'Цель поставлена на паузу':'Цель возобновлена')}catch(err){toast(err.message)}finally{pause.disabled=false}return}
  const toggle=e.target.closest('[data-step-toggle]');if(toggle){toggle.disabled=true;try{const desired=toggle.dataset.completed!=='true';const r=await api('/api/steps/'+toggle.dataset.stepToggle+'/toggle',{method:'POST',body:JSON.stringify({completed:desired})});await reloadWorkspace();renderGoals();render();renderActions();toast(r.completed?'Шаг выполнен':'Выполнение отменено')}catch(err){toast(err.message)}finally{toggle.disabled=false}return}
  const removeStep=e.target.closest('[data-step-remove]');if(removeStep){if(!confirm('Удалить этот шаг? Запись о ранее выполненном действии останется в истории.'))return;try{await api('/api/steps/'+removeStep.dataset.stepRemove,{method:'DELETE'});await reloadWorkspace();renderGoals();render();toast('Шаг удалён')}catch(err){toast(err.message)}return}
  const del=e.target.closest('[data-goal-delete]');if(del){if(!confirm('Удалить цель и её список шагов? Уже записанные действия останутся в истории.'))return;try{await api('/api/goals/'+del.dataset.goalDelete,{method:'DELETE'});await reloadWorkspace();renderGoals();render();renderActions();toast('Цель удалена')}catch(err){toast(err.message)}}
