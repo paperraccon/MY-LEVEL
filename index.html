@@ -1217,6 +1217,7 @@ body:before,body:after{display:none!important}
  #app .top-music{grid-column:1/-1}
 }
 
+#app .mini-stat-link{display:inline-flex;align-self:flex-start;margin-top:8px;padding:5px 0;border:0;background:transparent;color:#6076c9;font:inherit;font-size:11px;font-weight:850;cursor:pointer}#app .mini-stat-link:hover{text-decoration:underline}
 </style></head>
 <body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
@@ -1256,7 +1257,7 @@ body:before,body:after{display:none!important}
    <div class="today-card"><div class="today-kicker">ТВОЙ ПУТЬ · ТВОЙ ТЕМП</div><h1>Сегодня — твой день!</h1><p>Сделай маленький шаг<br>к большой цели 💪</p><button class="today-action" data-go="actions" type="button">▶ Действовать</button><div class="today-calendar"><span>📅</span><b id="todayDate">Сегодня</b></div></div>
    <div class="hero-side">
     <div class="mini-stat"><div class="mini-stat-title">👑 Твой уровень</div><strong id="homeLevel">1</strong><div class="mini-xp"><span id="homeXp">0 XP</span><i><b id="homeXpBar"></b></i></div></div>
-    <div class="mini-stat"><div class="mini-stat-title">🏆 Твой рейтинг</div><strong id="homeRating">—</strong><small>Твоя позиция среди участников</small></div>
+    <div class="mini-stat"><div class="mini-stat-title">🏆 Твой рейтинг</div><strong id="homeRating">—</strong><small>Твоя позиция среди участников</small><button class="mini-stat-link" data-go="participants" type="button">Открыть рейтинг →</button></div>
    </div>
   </div>
   <div class="storybook-lower">
