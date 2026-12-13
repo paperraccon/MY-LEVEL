@@ -455,34 +455,31 @@ textarea.field{min-height:96px}
 }
 
 
-/* Recovery screen follows the MY-LEVEL account dashboard */
-.recovery-screen{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:22px;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#1a2c54 0,transparent 42%),radial-gradient(circle at 8% 70%,#102347 0,transparent 34%),linear-gradient(145deg,#0b1530,#0a1020 72%,#0b1428);color:#f1f5fc;text-align:center}
-.recovery-screen:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#dceaff 99%,transparent),radial-gradient(2px 2px at 72% 36%,#dceaff 99%,transparent),radial-gradient(3px 3px at 43% 82%,#dceaff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 72%,#dceaff 99%,transparent);background-size:370px 290px}
+/* Minimal motivational recovery screen — same MY-LEVEL background, no panels */
+.recovery-screen{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1a2c54 0,transparent 42%),radial-gradient(circle at 8% 70%,#102347 0,transparent 34%),linear-gradient(145deg,#0b1530,#0a1020 72%,#0b1428);color:#f1f5fc;text-align:center}
+.recovery-screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#dceaff 99%,transparent),radial-gradient(2px 2px at 72% 36%,#dceaff 99%,transparent),radial-gradient(3px 3px at 43% 82%,#dceaff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 72%,#dceaff 99%,transparent);background-size:370px 290px}
 body.auth-checking .recovery-screen,body.recovery-mode .recovery-screen{display:grid}
-.recovery-inner{position:relative;width:min(100%,680px);display:grid;justify-items:center;gap:15px;padding:38px 34px;border:1px solid #263d5b;border-radius:22px;background:linear-gradient(145deg,#101a2bfa,#0c1422fa);box-shadow:0 20px 60px #02081799}
-.recovery-inner:before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;background:linear-gradient(90deg,#35c2f7,#647dff,transparent)}
-.recovery-brand{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #1e2d45;text-align:left}
-.recovery-brand strong{font-size:19px;letter-spacing:.04em;color:#f5f8ff}
-.recovery-brand span{font-size:10px;font-weight:800;letter-spacing:.16em;color:#7e9bc0;text-transform:uppercase}
-.recovery-mark{width:124px;height:124px;display:grid;place-items:center;position:relative;margin:10px 0 2px;border:1px solid #315078;border-radius:27px;background:linear-gradient(145deg,#172b48,#0e192c);box-shadow:0 18px 55px #0006,0 0 35px #36b9f422}
-.recovery-emoji{font-size:58px;display:block;animation:repair-bob 1.8s ease-in-out infinite}
-.recovery-wrench{position:absolute;font-size:27px;right:9px;bottom:8px;transform-origin:70% 70%;animation:repair-turn 1.4s ease-in-out infinite}
-.recovery-eyebrow{font-size:10px;font-weight:850;letter-spacing:.18em;color:#7ea4d4;text-transform:uppercase}
+.recovery-inner{position:relative;width:min(100%,520px);display:grid;justify-items:center;gap:16px;padding:24px 12px}
+.recovery-fight{height:170px;width:min(100%,310px);position:relative;display:flex;align-items:center;justify-content:center;gap:8px;filter:drop-shadow(0 15px 28px #02081788)}
+.recovery-boxer{font-size:clamp(82px,18vw,122px);line-height:1;display:block;transform-origin:50% 85%;animation:boxer-bounce 1.15s ease-in-out infinite}
+.recovery-glove{position:absolute;font-size:58px;right:17%;top:20%;transform-origin:85% 85%;animation:glove-punch .85s ease-in-out infinite}
+.recovery-impact{position:absolute;right:9%;top:2%;font-size:43px;animation:impact-pop .85s ease-in-out infinite}
+.recovery-screen h1{font-size:clamp(27px,6vw,39px);letter-spacing:-.045em;margin:0;color:#f0f5ff;font-weight:850}
+.recovery-screen p{max-width:390px;margin:0;color:#9eacc2;font-size:14px;line-height:1.6}
 .recovery-dots{display:flex;gap:6px;margin-top:1px}
 .recovery-dots i{width:6px;height:6px;border-radius:50%;background:#75b9ff;animation:repair-pulse 1s ease-in-out infinite}
 .recovery-dots i:nth-child(2){animation-delay:.15s}.recovery-dots i:nth-child(3){animation-delay:.3s}
-.recovery-screen h1{font-size:clamp(27px,5vw,38px);letter-spacing:-.04em;margin:0;color:#f0f5ff}.recovery-screen p{max-width:440px;margin:0;color:#9eacc2;font-size:14px;line-height:1.6}
-.recovery-retry{margin-top:7px;border:1px solid #6bbdff;border-radius:12px;padding:12px 22px;background:linear-gradient(115deg,#3974ff,#2daeea);color:white;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #236ad83b}
+.recovery-retry{margin-top:5px;border:1px solid #6bbdff;border-radius:12px;padding:12px 22px;background:linear-gradient(115deg,#3974ff,#2daeea);color:white;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #236ad83b}
 .recovery-retry:hover{filter:brightness(1.12);transform:translateY(-1px)}
-@keyframes repair-bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}
-@keyframes repair-turn{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(35deg)}}
+@keyframes boxer-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes glove-punch{0%,100%{transform:translate(0,0) rotate(-15deg)}45%{transform:translate(25px,-9px) rotate(22deg)}60%{transform:translate(18px,-5px) rotate(10deg)}}
+@keyframes impact-pop{0%,35%,100%{opacity:0;transform:scale(.3) rotate(-20deg)}48%,65%{opacity:1;transform:scale(1.15) rotate(12deg)}}
 @keyframes repair-pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
-@media(max-width:520px){.recovery-inner{padding:27px 20px;border-radius:19px}.recovery-mark{width:108px;height:108px}.recovery-emoji{font-size:50px}.recovery-brand strong{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.recovery-emoji,.recovery-wrench,.recovery-dots i{animation:none}}
-
+@media(max-width:520px){.recovery-fight{height:145px}.recovery-boxer{font-size:94px}.recovery-glove{font-size:48px}}
+@media(prefers-reduced-motion:reduce){.recovery-boxer,.recovery-glove,.recovery-impact,.recovery-dots i{animation:none}}
 .member-admin-list{display:grid;gap:10px}.member-admin-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px;border:1px solid var(--line,#26364d);border-radius:16px;background:linear-gradient(120deg,rgba(31,53,82,.48),rgba(17,29,47,.35))}.member-admin-avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#285a91,#172d4d);color:#eaf4ff;font-weight:800}.member-admin-main{min-width:0}.member-admin-name{font-weight:800;color:var(--text,#f1f5fc)}.member-admin-login{font-size:13px;color:var(--muted,#9eacc2);overflow-wrap:anywhere;margin-top:3px}.member-admin-meta{font-size:11px;color:var(--muted,#8496b0);margin-top:5px}.member-admin-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.manager-tag{display:inline-flex;padding:4px 8px;border-radius:999px;background:#1a3555;color:#9bcfff;font-size:10px;font-weight:800}.manager-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.manager-count{padding:7px 10px;border-radius:10px;background:#172b46;color:#a8c9ec;font-size:12px;font-weight:750}.invite-create-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.invite-create-panel .foot{width:100%;margin-top:0}.temporary-password{grid-column:2/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #4779a8;border-radius:12px;background:#102640}.temporary-password code{font-size:14px;color:#e5f2ff;overflow-wrap:anywhere}.temporary-password small{width:100%;color:#9eacc2}.temporary-password strong{font-size:12px;color:#acd5ff}@media(max-width:680px){.member-admin-row{grid-template-columns:40px minmax(0,1fr);gap:10px}.member-admin-actions{grid-column:1/-1;justify-content:flex-start}.temporary-password{grid-column:1/-1}.invite-create-panel{align-items:flex-start}.invite-create-panel>.btn{width:100%}}
 </style></head>
-<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-brand"><div><span>Личная RPG-система</span><br><strong>МОЙ ПРАЙМ</strong></div><span>Восстановление</span></div><div class="recovery-mark" aria-hidden="true"><span class="recovery-emoji">🛠️</span><span class="recovery-wrench">🔧</span></div><div class="recovery-eyebrow">Небольшая техническая пауза</div><h1>Сайт упал духом</h1><p id="recoveryMessage">Ничего страшного. Уже приводим всё в порядок.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
+<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
 <main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
 <form id="authForm">
