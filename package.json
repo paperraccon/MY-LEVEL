@@ -3,7 +3,10 @@
   "version": "1.1.0",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "test:static": "node --test tests/static.test.js",
+    "test:integration": "node --test tests/integration.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -7,7 +7,7 @@ const bcrypt = require("bcryptjs");
 
 const PORT = Number(process.env.PORT || 8080);
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
 const htmlFile = path.join(__dirname, "index.html");
 const COOKIE = "my_level_session";
 const attempts = new Map();
