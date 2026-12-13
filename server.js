@@ -50,10 +50,6 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
  "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
- "DROP TABLE IF EXISTS life_checkins CASCADE",
- "DROP TABLE IF EXISTS action_uses CASCADE",
- "DROP TABLE IF EXISTS action_events CASCADE",
- "DROP TABLE IF EXISTS progress CASCADE"
  ].join(";"));
 }
 async function handle(req,res) {

@@ -80,9 +80,7 @@ test("automatic test database uses an explicit isolated SSL switch", () => {
   assert.match(server, /process\.env\.DATABASE_URL/);
 });
 
-test("database cleanup remains limited to the approved legacy tables", () => {
+test("database initialization never drops existing user data", () => {
   const server = read("server.js");
-  const dropped = [...server.matchAll(/DROP TABLE IF EXISTS ([a-z_]+) CASCADE/g)]
-    .map((match) => match[1]);
-  assert.deepEqual(dropped, ["life_checkins", "action_uses", "action_events", "progress"]);
+  assert.doesNotMatch(server, /DROP TABLE\s+IF EXISTS/i);
 });
