@@ -119,6 +119,37 @@ async function handle(req,res) {
   const r=await pool.query("INSERT INTO goals(user_id,title,description,direction,deadline) VALUES($1,$2,$3,$4,$5) RETURNING id,title,description,direction,status,deadline,created_at,updated_at,completed_at",[u.id,title,description,direction,deadline||null]);
   return send(res,201,{goal:{...r.rows[0],steps:[]}});
  }
+ const goalEditMatch=route.match(new RegExp("^/api/goals/(\\d+)$"));
+ if(goalEditMatch&&req.method==="PATCH"){
+  const u=await needUser(req,res);if(!u)return;
+  const id=Number(goalEditMatch[1]),b=await body(req),title=clean(b.title,120),description=clean(b.description,1000),direction=clean(b.direction,30),deadline=clean(b.deadline,10);
+  if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная цель."});
+  if(title.length<2)return send(res,400,{error:"Название цели должно содержать хотя бы два символа."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери одну из четырёх сфер."});
+  if(deadline&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline))return send(res,400,{error:"Проверь дату цели."});
+  const c=await pool.connect();try{
+   await c.query("BEGIN");
+   const updated=await c.query("UPDATE goals SET title=$1,description=$2,direction=$3,deadline=$4,updated_at=now() WHERE id=$5 AND user_id=$6 AND status<>'archived' RETURNING id,title,description,direction,status,deadline,created_at,updated_at,completed_at",[title,description,direction,deadline||null,id,u.id]);
+   if(!updated.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Цель не найдена."})}
+   await c.query("UPDATE action_templates SET direction=$1 WHERE goal_id=$2 AND user_id=$3",[direction,id,u.id]);
+   await c.query("COMMIT");return send(res,200,{goal:updated.rows[0]});
+  }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }
+ const goalPauseMatch=route.match(new RegExp("^/api/goals/(\\d+)/pause$"));
+ if(goalPauseMatch&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;
+  const id=Number(goalPauseMatch[1]);if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная цель."});
+  const c=await pool.connect();try{
+   await c.query("BEGIN");
+   const found=await c.query("SELECT id,status FROM goals WHERE id=$1 AND user_id=$2 FOR UPDATE",[id,u.id]);
+   if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Цель не найдена."})}
+   const current=found.rows[0].status;
+   if(current==="completed"||current==="archived"){await c.query("ROLLBACK");return send(res,409,{error:"Завершённую или архивную цель нельзя поставить на паузу."})}
+   const next=current==="paused"?"active":"paused";
+   const updated=await c.query("UPDATE goals SET status=$1,updated_at=now() WHERE id=$2 RETURNING id,status",[next,id]);
+   await c.query("COMMIT");return send(res,200,{ok:true,status:updated.rows[0].status});
+  }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }
  const goalStepsMatch=route.match(new RegExp("^/api/goals/(\\d+)/steps$"));
  if(goalStepsMatch&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const goalId=Number(goalStepsMatch[1]),b=await body(req),title=clean(b.title,140);
