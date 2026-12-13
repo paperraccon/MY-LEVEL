@@ -52,6 +52,10 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
  "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
+ "CREATE TABLE IF NOT EXISTS habits (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),target_per_week INTEGER NOT NULL DEFAULT 7 CHECK(target_per_week BETWEEN 1 AND 7),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','paused')),created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+ "CREATE INDEX IF NOT EXISTS habits_user_status_idx ON habits(user_id,status,created_at DESC)",
+ "CREATE TABLE IF NOT EXISTS habit_logs (id BIGSERIAL PRIMARY KEY,habit_id BIGINT NOT NULL REFERENCES habits(id) ON DELETE CASCADE,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,completed_on DATE NOT NULL DEFAULT CURRENT_DATE,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),UNIQUE(habit_id,user_id,completed_on))",
+ "CREATE INDEX IF NOT EXISTS habit_logs_user_date_idx ON habit_logs(user_id,completed_on DESC)",
  ].join(";"));
  const c=await pool.connect();
  try {
@@ -102,14 +106,49 @@ async function handle(req,res) {
  // New normalized workspace API. Legacy routes remain temporarily for a no-downtime UI switch.
  if(route==="/api/workspace"&&req.method==="GET"){
   const u=await needUser(req,res);if(!u)return;
-  const [goals,steps,actions,events]=await Promise.all([
+  const [goals,steps,actions,events,habits]=await Promise.all([
    pool.query("SELECT id,title,description,direction,status,deadline,created_at,updated_at,completed_at FROM goals WHERE user_id=$1 AND status<>'archived' ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'paused' THEN 1 ELSE 2 END,created_at DESC",[u.id]),
    pool.query("SELECT s.id,s.goal_id,s.title,s.sort_order,s.created_at,s.completed_at FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE g.user_id=$1 ORDER BY s.goal_id,s.sort_order,s.id",[u.id]),
    pool.query("SELECT id,title,direction,goal_id,created_at FROM action_templates WHERE user_id=$1 ORDER BY created_at DESC LIMIT 40",[u.id]),
-   pool.query("SELECT e.id,e.goal_id,e.step_id,e.goal_title,e.source_type,e.title,e.direction,e.note,e.duration_minutes,e.occurred_at,e.xp_awarded,e.reversed_at FROM activity_events e WHERE e.user_id=$1 ORDER BY e.occurred_at DESC,e.id DESC LIMIT 300",[u.id])
+   pool.query("SELECT e.id,e.goal_id,e.step_id,e.goal_title,e.source_type,e.title,e.direction,e.note,e.duration_minutes,e.occurred_at,e.xp_awarded,e.reversed_at FROM activity_events e WHERE e.user_id=$1 ORDER BY e.occurred_at DESC,e.id DESC LIMIT 300",[u.id]),
+   pool.query("SELECT h.id,h.title,h.direction,h.target_per_week,h.status,h.created_at,EXISTS(SELECT 1 FROM habit_logs hl WHERE hl.habit_id=h.id AND hl.user_id=h.user_id AND hl.completed_on=CURRENT_DATE) AS completed_today,(SELECT count(*)::int FROM habit_logs hl WHERE hl.habit_id=h.id AND hl.user_id=h.user_id AND hl.completed_on>=CURRENT_DATE-6) AS week_count FROM habits h WHERE h.user_id=$1 ORDER BY CASE h.status WHEN 'active' THEN 0 ELSE 1 END,h.created_at DESC",[u.id])
   ]);
   const byGoal=new Map();for(const step of steps.rows){const key=String(step.goal_id);if(!byGoal.has(key))byGoal.set(key,[]);byGoal.get(key).push(step)}
-  return send(res,200,{goals:goals.rows.map(g=>({...g,steps:byGoal.get(String(g.id))||[]})),actions:actions.rows,events:events.rows});
+  return send(res,200,{goals:goals.rows.map(g=>({...g,steps:byGoal.get(String(g.id))||[]})),actions:actions.rows,events:events.rows,habits:habits.rows});
+ }
+
+ if(route==="/api/habits"&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;
+  const b=await body(req),title=clean(b.title,120),direction=clean(b.direction,30),target=Number(b.targetPerWeek||7);
+  if(title.length<2)return send(res,400,{error:"Название привычки должно содержать хотя бы два символа."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери одну из четырёх сфер."});
+  if(!Number.isInteger(target)||target<1||target>7)return send(res,400,{error:"Частота должна быть от 1 до 7 раз в неделю."});
+  const r=await pool.query("INSERT INTO habits(user_id,title,direction,target_per_week) VALUES($1,$2,$3,$4) RETURNING id,title,direction,target_per_week,status,created_at",[u.id,title,direction,target]);
+  return send(res,201,{habit:r.rows[0]});
+ }
+ const habitPauseMatch=route.match(new RegExp("^/api/habits/(\\d+)/pause$"));
+ if(habitPauseMatch&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const id=Number(habitPauseMatch[1]);
+  if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная привычка."});
+  const r=await pool.query("UPDATE habits SET status=CASE WHEN status='active' THEN 'paused' ELSE 'active' END,updated_at=now() WHERE id=$1 AND user_id=$2 RETURNING status",[id,u.id]);
+  if(!r.rowCount)return send(res,404,{error:"Привычка не найдена."});
+  return send(res,200,{ok:true,status:r.rows[0].status});
+ }
+ const habitCheckMatch=route.match(new RegExp("^/api/habits/(\\d+)/check$"));
+ if(habitCheckMatch&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const id=Number(habitCheckMatch[1]);
+  if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная привычка."});
+  const c=await pool.connect();try{
+   await c.query("BEGIN");
+   const found=await c.query("SELECT id,title,direction,status FROM habits WHERE id=$1 AND user_id=$2 FOR UPDATE",[id,u.id]);
+   if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Привычка не найдена."})}
+   const habit=found.rows[0];if(habit.status!=="active"){await c.query("ROLLBACK");return send(res,409,{error:"Сначала возобнови привычку."})}
+   const logged=await c.query("INSERT INTO habit_logs(habit_id,user_id,completed_on) VALUES($1,$2,CURRENT_DATE) ON CONFLICT(habit_id,user_id,completed_on) DO NOTHING RETURNING id",[id,u.id]);
+   if(!logged.rowCount){await c.query("ROLLBACK");return send(res,409,{error:"Сегодня эта привычка уже отмечена."})}
+   const day=(await c.query("SELECT CURRENT_DATE::text AS day")).rows[0].day;
+   await c.query("INSERT INTO activity_events(user_id,source_type,title,direction,note,xp_awarded,idempotency_key) VALUES($1,'action',$2,$3,'Привычка: выполнено за день',8,$4)",[u.id,habit.title,habit.direction,"habit:"+id+":"+day]);
+   await c.query("COMMIT");return send(res,200,{ok:true,xp:8});
+  }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
  }
  if(route==="/api/goals"&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,120),description=clean(b.description,1000),direction=clean(b.direction,30),deadline=clean(b.deadline,10);
