@@ -278,25 +278,31 @@ function getYandexEmbed(value){
   const iframeSrc=raw.match(/<iframe[^>]+src=["']([^"']+)["']/i);
   if(iframeSrc)raw=iframeSrc[1].replace(/&amp;/g,'&');
   let u;try{u=new URL(raw)}catch{return null}
-  if(u.protocol!=='https:'||!/(^|\\.)yandex\\.ru$/i.test(u.hostname))return null;
-  if(u.hostname==='music.yandex.ru'&&u.pathname.startsWith('/iframe/'))return u.href;
-  const playlist=u.pathname.match(/^\/users\/([^/]+)\/playlists\/(\d+)/i);
-  if(playlist)return 'https://music.yandex.ru/iframe/playlist/'+encodeURIComponent(playlist[1])+'/'+playlist[2];
+  if(u.protocol!=='https:'||!/^music\.yandex\.(ru|by|com|kz|ua)$/i.test(u.hostname))return null;
+  if(u.pathname.startsWith('/iframe/'))return u.href;
+  const playlist=u.pathname.match(/^\/playlists\/([^/]+)/i);
+  if(playlist)return {resolve:true,url:u.href};
+  const oldPlaylist=u.pathname.match(/^\/users\/([^/]+)\/playlists\/(\d+)/i);
+  if(oldPlaylist)return 'https://'+u.hostname+'/iframe/playlist/'+encodeURIComponent(oldPlaylist[1])+'/'+oldPlaylist[2];
   const track=u.pathname.match(/^\/album\/(\d+)\/track\/(\d+)/i);
-  if(track)return 'https://music.yandex.ru/iframe/#track/'+track[2]+'/album/'+track[1];
+  if(track)return 'https://'+u.hostname+'/iframe/#track/'+track[2]+'/album/'+track[1];
   return null;
 }
 $('musicForm').onsubmit=async e=>{
   e.preventDefault();
   const embed=getYandexEmbed($('musicUrl').value);
-  if(!embed){$('musicError').textContent='Не смог найти трек или плейлист. Скопируй ссылку через «Поделиться» в Яндекс Музыке.';return}
-  data.musicEmbedUrl=embed;
-  save();
-  await saveQueue;
-  renderYandexMusic();
-  $('musicForm').classList.add('hidden');
-  $('musicError').textContent='';
-  toast('Музыка подключена');
+  if(!embed){$('musicError').textContent='Не получилось распознать ссылку. Проверь, что она скопирована из Яндекс Музыки.';return}
+  try{
+    const finalUrl=typeof embed==='string'?embed:(await api('/api/music/resolve?url='+encodeURIComponent(embed.url))).embedUrl;
+    if(!finalUrl)throw new Error('Плейлист не удалось открыть. Возможно, он закрытый.');
+    data.musicEmbedUrl=finalUrl;
+    save();
+    await saveQueue;
+    renderYandexMusic();
+    $('musicForm').classList.add('hidden');
+    $('musicError').textContent='';
+    toast('Музыка подключена');
+  }catch(err){$('musicError').textContent=err.message||'Не удалось подключить музыку.'}
 };
 $('musicToggle')?.remove();
 
