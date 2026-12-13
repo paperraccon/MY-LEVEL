@@ -1369,4 +1369,12 @@ render=function(){
  setArea('homeBody','body');setArea('homeHead','head');setArea('homeCareer','career');setArea('homeMind','mind');
 };
 
+
+const storybookBaseShowView=showView;
+showView=function(name,updateUrl=true){
+ storybookBaseShowView(name,updateUrl);
+ const activeName=name==='history'?'progress':name;
+ document.querySelectorAll('.storybook-sidebar .navbtn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeName));
+};
+if($('todayDate'))$('todayDate').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'});
 </script></body></html>
