@@ -10,7 +10,6 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
 const htmlFile = path.join(__dirname, "index.html");
 const COOKIE = "my_level_session";
-const attempts = new Map();
 const snowballLastSent = new Map();
 
 function hash(v) { return crypto.createHash("sha256").update(v).digest("hex"); }
@@ -22,7 +21,7 @@ function levelForXp(xp) { let level=1,remaining=xp;while(remaining>=Math.round(4
 function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&v.length<=254; }
 function originOK(req) { if(!req.headers.origin)return true;try{return new URL(req.headers.origin).host===req.headers.host}catch{return false} }
 function body(req) { return new Promise((resolve,reject)=>{let raw="";req.on("data",c=>{raw+=c;if(raw.length>150000){reject(new Error("Body too large"));req.destroy()}});req.on("end",()=>{try{resolve(raw?JSON.parse(raw):{})}catch{reject(new Error("Invalid JSON"))}});req.on("error",reject)}); }
-function limited(req,res,key) { const ip=req.headers["x-forwarded-for"]?.split(",")[0]?.trim()||req.socket.remoteAddress||"x", id=key+":"+ip, now=Date.now(), old=attempts.get(id);if(old&&now-old.start<900000&&old.count>=12){send(res,429,{error:"Слишком много попыток. Попробуй позже."});return false}if(!old||now-old.start>=900000)attempts.set(id,{start:now,count:1});else old.count++;return true; }
+async function limited(req,res,key) { const ip=req.headers["x-forwarded-for"]?.split(",")[0]?.trim()||req.socket.remoteAddress||"x", bucket=key+":"+hash(ip); const r=await pool.query("INSERT INTO auth_rate_limits(bucket_key,window_started_at,attempt_count) VALUES($1,now(),1) ON CONFLICT(bucket_key) DO UPDATE SET window_started_at=CASE WHEN auth_rate_limits.window_started_at<=now()-interval '15 minutes' THEN now() ELSE auth_rate_limits.window_started_at END,attempt_count=CASE WHEN auth_rate_limits.window_started_at<=now()-interval '15 minutes' THEN 1 ELSE auth_rate_limits.attempt_count+1 END RETURNING attempt_count",[bucket]); if(Number(r.rows[0].attempt_count)>12){send(res,429,{error:"Слишком много попыток. Попробуй позже."});return false} return true; }
 async function me(req) { const s=cookies(req).my_level_session;if(!s)return null;const r=await pool.query("SELECT u.id,u.email,u.display_name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active=true",[hash(s)]);return r.rows[0]||null; }
 async function needUser(req,res) { const u=await me(req);if(!u)send(res,401,{error:"Нужно войти в аккаунт."});return u; }
 async function session(u,res) { const t=token();await pool.query("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[hash(t),u.id]);res.setHeader("Set-Cookie","my_level_session="+encodeURIComponent(t)+"; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000"); }
@@ -35,6 +34,8 @@ async function initDb() {
  "CREATE TABLE IF NOT EXISTS member_events (id BIGSERIAL PRIMARY KEY,target_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,event_type TEXT NOT NULL CHECK(event_type IN ('vip','snowball')),payload JSONB NOT NULL DEFAULT '{}'::jsonb,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),seen_at TIMESTAMPTZ)",
  "CREATE INDEX IF NOT EXISTS member_events_unseen_idx ON member_events(target_user_id,seen_at,id)",
  "CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TIMESTAMPTZ NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+ "CREATE TABLE IF NOT EXISTS auth_rate_limits (bucket_key TEXT PRIMARY KEY,window_started_at TIMESTAMPTZ NOT NULL,attempt_count INTEGER NOT NULL DEFAULT 0)",
+ "CREATE INDEX IF NOT EXISTS auth_rate_limits_window_idx ON auth_rate_limits(window_started_at)",
  "CREATE TABLE IF NOT EXISTS invites (code_hash TEXT PRIMARY KEY,id BIGSERIAL UNIQUE,created_by BIGINT NOT NULL REFERENCES users(id),expires_at TIMESTAMPTZ NOT NULL,used_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "ALTER TABLE invites ADD COLUMN IF NOT EXISTS id BIGSERIAL",
  "CREATE UNIQUE INDEX IF NOT EXISTS invites_id_idx ON invites(id)",
@@ -59,19 +60,19 @@ async function handle(req,res) {
  if(route.startsWith("/api/")&&!originOK(req))return send(res,403,{error:"Недопустимый источник запроса."});
  if(route==="/api/setup-status"&&req.method==="GET"){const r=await pool.query("SELECT EXISTS(SELECT 1 FROM users) AS has_users");return send(res,200,{needsSetup:!r.rows[0].has_users})}
  if(route==="/api/setup"&&req.method==="POST"){
-  if(!limited(req,res,"setup"))return;const b=await body(req),code=clean(b.code,200),email=clean(b.email,254).toLowerCase(),name=clean(b.displayName,40),pw=typeof b.password==="string"?b.password:"";
+  if(!(await limited(req,res,"setup")))return;const b=await body(req),code=clean(b.code,200),email=clean(b.email,254).toLowerCase(),name=clean(b.displayName,40),pw=typeof b.password==="string"?b.password:"";
   const supplied=hash(code),expected=hash(process.env.BOOTSTRAP_CODE||"");
   if(!process.env.BOOTSTRAP_CODE||!crypto.timingSafeEqual(Buffer.from(supplied),Buffer.from(expected)))return send(res,403,{error:"Неверный код первого владельца."});
   if(!validEmail(email)||pw.length<10||pw.length>200||name.length<2)return send(res,400,{error:"Проверь почту, имя и пароль (не менее 10 символов)."});
   const c=await pool.connect();try{await c.query("BEGIN");await c.query("SELECT pg_advisory_xact_lock(424242)");if((await c.query("SELECT id FROM users LIMIT 1")).rowCount){await c.query("ROLLBACK");return send(res,409,{error:"Первый аккаунт уже создан."})}const ph=await bcrypt.hash(pw,12),r=await c.query("INSERT INTO users(email,password_hash,display_name,role) VALUES($1,$2,$3,'owner') RETURNING id,email,display_name,role",[email,ph,name]);await c.query("COMMIT");await session(r.rows[0],res);return send(res,201,{user:r.rows[0]})}catch(e){await c.query("ROLLBACK");if(e.code==="23505")return send(res,409,{error:"Такая почта уже зарегистрирована."});throw e}finally{c.release()}
  }
  if(route==="/api/register"&&req.method==="POST"){
-  if(!limited(req,res,"register"))return;const b=await body(req),code=clean(b.inviteCode,100).replace(/\s/g,"").toUpperCase(),email=clean(b.email,254).toLowerCase(),name=clean(b.displayName,40),pw=typeof b.password==="string"?b.password:"";
+  if(!(await limited(req,res,"register")))return;const b=await body(req),code=clean(b.inviteCode,100).replace(/\s/g,"").toUpperCase(),email=clean(b.email,254).toLowerCase(),name=clean(b.displayName,40),pw=typeof b.password==="string"?b.password:"";
   if(!code||!validEmail(email)||pw.length<10||pw.length>200||name.length<2)return send(res,400,{error:"Проверь приглашение, почту, имя и пароль (не менее 10 символов)."});
   const c=await pool.connect();try{await c.query("BEGIN");const inv=await c.query("SELECT code_hash FROM invites WHERE code_hash=$1 AND used_at IS NULL AND expires_at>now() FOR UPDATE",[hash(code)]);if(!inv.rowCount){await c.query("ROLLBACK");return send(res,403,{error:"Приглашение недействительно или уже использовано."})}const ph=await bcrypt.hash(pw,12),r=await c.query("INSERT INTO users(email,password_hash,display_name) VALUES($1,$2,$3) RETURNING id,email,display_name,role",[email,ph,name]);await c.query("UPDATE invites SET used_at=now() WHERE code_hash=$1",[hash(code)]);await c.query("COMMIT");await session(r.rows[0],res);return send(res,201,{user:r.rows[0]})}catch(e){await c.query("ROLLBACK");if(e.code==="23505")return send(res,409,{error:"Такая почта уже зарегистрирована."});throw e}finally{c.release()}
  }
  if(route==="/api/login"&&req.method==="POST"){
-  if(!limited(req,res,"login"))return;const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.password==="string"?b.password:"",r=await pool.query("SELECT id,email,password_hash,display_name,role,avatar_data FROM users WHERE email=$1",[email]),u=r.rows[0];if(!u||!(await bcrypt.compare(pw,u.password_hash)))return send(res,401,{error:"Неверная почта или пароль."});delete u.password_hash;await session(u,res);return send(res,200,{user:u})
+  if(!(await limited(req,res,"login")))return;const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.password==="string"?b.password:"",r=await pool.query("SELECT id,email,password_hash,display_name,role,avatar_data FROM users WHERE email=$1 AND active=true",[email]),u=r.rows[0];if(!u||!(await bcrypt.compare(pw,u.password_hash)))return send(res,401,{error:"Неверная почта или пароль."});delete u.password_hash;await session(u,res);return send(res,200,{user:u})
  }
  if(route==="/api/logout"&&req.method==="POST"){const s=cookies(req).my_level_session;if(s)await pool.query("DELETE FROM sessions WHERE token_hash=$1",[hash(s)]);res.setHeader("Set-Cookie","my_level_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");return send(res,200,{ok:true})}
  if(route==="/api/me"&&req.method==="GET"){const u=await me(req);if(!u)return send(res,401,{error:"Не выполнен вход."});const r=await pool.query("SELECT avatar_data,vip_until FROM users WHERE id=$1",[u.id]);u.avatar_data=r.rows[0]?.avatar_data||null;u.vip_until=r.rows[0]?.vip_until||null;return send(res,200,{user:u})}
