@@ -1007,6 +1007,123 @@ body:after{
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Direction B — storybook atmosphere, app-first home screen */
+:root{
+  color-scheme:light;
+  --bg:#f4f3ec;--panel:#fffefa;--panel2:#edf2e8;--text:#263b32;
+  --muted:#75877a;--line:#e1e6d9;--blue:#6d9b83;--blue2:#88ad94;
+  --green:#5f9a72;--gold:#e5ad68;--red:#d77e78;
+}
+html{background:var(--bg)}
+body{
+  min-height:100vh;background:#f4f3ec;color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:0;
+}
+body:before,body:after{display:none!important;content:none!important}
+.wrap{max-width:1120px;padding:22px 26px 120px}
+.top{
+  display:flex;flex-wrap:wrap;gap:12px;min-height:unset;padding:12px 16px;
+  margin:0 0 24px;background:#fffefa;border:1px solid #e5e8dc;
+  border-radius:20px;box-shadow:0 5px 18px #3b50300d;backdrop-filter:none;
+}
+.top:after{display:none}
+.top-main{display:flex;align-items:center;gap:18px;min-width:0}
+.top-brand{min-width:0;gap:10px}
+.brand-copy .eyebrow{color:#87988a;letter-spacing:.11em}
+.brand-copy .title{font-size:23px;color:#294536;letter-spacing:-.035em}
+.header-nav{gap:4px}
+.header-link{min-height:42px;padding:9px 11px;border-radius:11px;color:#65796b;font-size:13px}
+.header-link:hover,.header-link.active{background:#edf3e9;border-color:#dbe7d8;color:#315b43;transform:none}
+.header-profile{min-height:46px;padding:5px 9px;border-radius:13px;border:1px solid #e2e8dc;background:#f5f7f0;color:#355541;box-shadow:none}
+.header-profile .avatar{border-color:#d6e5d4;box-shadow:none}
+.header-profile-copy small{color:#819284}
+.top-tools{padding-top:9px;border-color:#edf0e8}
+.music-note{background:#e8efe4;color:#568066}
+.music-info small{color:#829486}
+.music-info strong{color:#405b49}
+.music-control{min-height:38px;border:1px solid #dce7d9;border-radius:10px;background:#eaf1e6;color:#41654d;box-shadow:none}
+.music-control:hover{background:#dfeadd;border-color:#b9d1bb}
+.music-next{background:#f6eee2;border-color:#eadcc7;color:#88643d}
+.music-next span{color:#a97b49}
+.layout{max-width:900px}
+#view-home .welcome-page{
+  max-width:860px;gap:17px;padding:clamp(25px,5vw,46px);
+  border:1px solid #e3e8dc;border-radius:28px;
+  background:#fffefa;box-shadow:0 10px 28px #46573b0d;overflow:hidden;
+}
+#view-home .welcome-glow{display:none}
+#view-home .welcome-kicker{color:#73927b;font-size:10px;letter-spacing:.15em}
+#view-home .welcome-avatar-row{gap:13px}
+#view-home .welcome-avatar-row .avatar{width:54px;height:54px;border:2px solid #dce8d9;background:#edf3e9;color:#52745b;box-shadow:none}
+#view-home .welcome-small{color:#829185}
+#view-home .welcome-name{color:#365341;font-size:17px}
+#view-home .welcome-page h1{
+  max-width:620px;margin:9px 0 0;color:#294536;
+  font-size:clamp(31px,5vw,46px);line-height:1.12;letter-spacing:-.05em;
+}
+#view-home .welcome-lead{max-width:580px;color:#718174;font-size:16px;line-height:1.65}
+#view-home .welcome-quote{
+  max-width:590px;padding:13px 16px;border:1px solid #e6ebdf;
+  border-radius:15px;background:#f7f8f2;color:#536a58;
+}
+#view-home .welcome-quote span{color:#d39a5d}
+#view-home .welcome-start{
+  max-width:340px;min-height:60px;padding:14px 18px;
+  border:0;border-radius:15px;background:#659477;color:white;
+  box-shadow:0 4px 0 #4d795e;transition:transform .15s,background .15s;
+}
+#view-home .welcome-start:hover{background:#57876a;transform:translateY(-1px)}
+#view-home .welcome-start:active{transform:translateY(3px);box-shadow:0 1px 0 #4d795e}
+#view-home .welcome-foot{color:#91a092}
+#view-home .home-snowball{
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(220px,auto);
+  align-items:center;gap:15px;padding:16px 18px;
+  border:1px solid #e6e8dd;border-radius:18px;background:#fffefa;
+  box-shadow:0 5px 18px #3b50300a;
+}
+#view-home .home-snowball-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#edf3e9;color:#64866c;font-size:22px}
+#view-home .home-snowball .welcome-kicker{font-size:9px}
+#view-home .home-snowball h2{margin:3px 0;color:#3b5844;font-size:16px;letter-spacing:0;text-transform:none}
+#view-home .home-snowball p{margin:0;color:#829084;font-size:12px}
+#view-home .home-snowball-controls{display:flex;gap:8px;align-items:center}
+#view-home .home-snowball-controls .field{min-height:42px;max-width:180px;background:#f8f9f4;border:1px solid #e1e8dc;border-radius:10px;color:#405c49}
+#view-home .home-snowball-controls .btn{min-height:42px;padding:9px 12px;border:0;border-radius:10px;background:#eaf1e6;color:#4e7658;box-shadow:none;font-size:13px}
+.panel,.sidebar,.life-card,.goal-card,.metric,.home-activity,.home-heading,.daily-choices{
+  box-shadow:0 6px 20px #40553a0b!important;border-color:#e4e8de!important;
+}
+.panel{background:#fffefa;border-radius:18px}
+.panel h2,.panel h3{color:#365341}
+.btn{background:#659477;border:0;border-radius:11px;box-shadow:0 3px 0 #4d795e;color:#fff;text-transform:none;letter-spacing:0}
+.btn.secondary{background:#edf2e9;border:1px solid #dfe7db;color:#4c6b53;box-shadow:none}
+.field,select.field,textarea.field{background:#fbfcf8;border:1px solid #e0e7dc;border-radius:10px;color:#344d3a}
+.field:focus{outline:2px solid #a9c5a8!important;border-color:#91b397}
+.primary-nav{background:#fffefa;border:1px solid #e4e8de;border-radius:17px;box-shadow:0 8px 26px #40553a16;backdrop-filter:none}
+.primary-tab{color:#78877a;border-radius:12px}
+.primary-tab.active{background:#edf3e9;border-color:#dce7d8;color:#42694d}
+.primary-tab-main,.primary-tab-main.active{background:#659477;color:white;box-shadow:0 3px 0 #4d795e;border:0}
+.toast{background:#365b43;border-color:#365b43;border-radius:12px}
+@media(max-width:850px){
+  .wrap{padding:14px 14px 110px}
+  .top{padding:11px 12px;border-radius:16px}
+  .top-main{display:flex;flex-wrap:wrap}
+  .top-brand{min-width:0}
+  .header-nav{order:3;flex:0 0 100%;justify-content:flex-start;overflow-x:auto}
+  .header-profile{margin-left:auto}
+}
+@media(max-width:600px){
+  #view-home .welcome-page{padding:24px 20px;border-radius:22px}
+  #view-home .welcome-page h1{font-size:32px}
+  #view-home .welcome-lead{font-size:14px}
+  #view-home .welcome-start{max-width:none;width:100%}
+  #view-home .home-snowball{grid-template-columns:auto minmax(0,1fr);gap:11px;padding:14px}
+  #view-home .home-snowball-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto}
+  #view-home .home-snowball-controls .field{max-width:none;width:100%}
+  .brand-copy .title{font-size:20px}
+  .primary-nav{width:calc(100% - 18px);bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
 </style></head>
 <body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
@@ -1020,7 +1137,7 @@ body:after{
 <button class="btn" id="authSubmit" type="submit">Войти</button><div class="error" id="authError"></div>
 </form><button class="authlink" id="switchAuth" type="button">Есть приглашение? Создать аккаунт</button></div></main>
 <main id="app" class="wrap hidden">
-<header class="top"><div class="top-main"><div class="top-brand"><div class="brand-copy"><div class="eyebrow">ТВОЯ ЛИЧНАЯ RPG</div><div class="title">МОЙ ПРАЙМ</div></div></div><nav class="header-nav" aria-label="Разделы сайта"><button class="header-link" data-go="goals" type="button">🎯 Мои цели</button><button class="header-link" data-go="participants" type="button">🏆 Рейтинг</button><button class="header-link" data-go="manager" type="button">⚙️ Управляющий</button></nav><button class="header-profile" data-go="profile" type="button"><span id="headerAvatar" class="avatar">?</span><span class="header-profile-copy"><b>Мой профиль</b><small id="accountName"></small></span><span class="profile-chevron">›</span></button></div><div class="top-tools"><div class="music-player"><span class="music-note" aria-hidden="true">♫</span><div class="music-info"><small>МОТИВАЦИЯ · ЗИМНЯЯ АТМОСФЕРА</small><strong id="musicTrackTitle">Вперёд · Новый уровень</strong><div class="music-progress-wrap"><progress id="musicProgress" value="0" max="100"></progress><span id="musicTime">0:00 / 0:00</span></div></div><div class="music-controls"><button class="music-control" id="musicToggle" type="button">▶ Слушать</button><button class="music-control music-next" id="musicNext" type="button">Дальше →</button><button class="music-control music-shuffle active" id="musicShuffle" type="button" aria-pressed="true">⤨ Случайно</button></div><label class="music-volume" for="musicVolume"><span>Громкость</span><input id="musicVolume" type="range" min="0" max="100" value="55"></label></div></div></header>
+<header class="top"><div class="top-main"><div class="top-brand"><div class="brand-copy"><div class="eyebrow">ТВОЯ ЛИЧНАЯ RPG</div><div class="title">МОЙ ПРАЙМ</div></div></div><nav class="header-nav" aria-label="Разделы сайта"><button class="header-link" data-go="goals" type="button">🎯 Мои цели</button><button class="header-link" data-go="participants" type="button">🏆 Рейтинг</button><button class="header-link" data-go="manager" type="button">⚙️ Управляющий</button></nav><button class="header-profile" data-go="profile" type="button"><span id="headerAvatar" class="avatar">?</span><span class="header-profile-copy"><b>Мой профиль</b><small id="accountName"></small></span><span class="profile-chevron">›</span></button></div><div class="top-tools"><div class="music-player"><span class="music-note" aria-hidden="true">♫</span><div class="music-info"><small>МУЗЫКА ДЛЯ ФОКУСА</small><strong id="musicTrackTitle">Вперёд · Новый уровень</strong><div class="music-progress-wrap"><progress id="musicProgress" value="0" max="100"></progress><span id="musicTime">0:00 / 0:00</span></div></div><div class="music-controls"><button class="music-control" id="musicToggle" type="button">▶ Слушать</button><button class="music-control music-next" id="musicNext" type="button">Дальше →</button><button class="music-control music-shuffle active" id="musicShuffle" type="button" aria-pressed="true">⤨ Случайно</button></div><label class="music-volume" for="musicVolume"><span>Громкость</span><input id="musicVolume" type="range" min="0" max="100" value="55"></label></div></div></header>
 <div class="layout"><div class="content">
 <section class="view active" id="view-home"><div class="welcome-page"><div class="welcome-glow"></div><div class="welcome-kicker">ТВОЙ ПУТЬ · ТВОЙ ТЕМП</div><div class="welcome-avatar-row"><div id="homeAvatar" class="avatar large">?</div><div><div class="welcome-small">С возвращением</div><div class="welcome-name" id="homeName">Твой следующий уровень начинается сегодня.</div></div></div><h1>Не нужно менять всю жизнь за один день.</h1><p class="welcome-lead">Достаточно сделать один небольшой шаг. Потом ещё один. Так и появляется настоящий прогресс.</p><div class="welcome-quote"><span>✦</span><strong>Твоя задача — не быть идеальным. Твоя задача — продолжать.</strong></div><button class="welcome-start" data-go="actions" type="button"><span>Начать сегодня</span><b>→</b></button><div class="welcome-foot">Маленькие действия складываются в большие перемены.</div></div><div class="home-snowball panel"><div class="home-snowball-icon">❄</div><div class="home-snowball-copy"><div class="welcome-kicker">ЗИМНЯЯ ПАУЗА</div><h2>Кинуть снежок</h2><p>Выбери, кому прилетит. Себя тоже можно!</p></div><div class="home-snowball-controls"><select class="field" id="snowballTarget" aria-label="Кому кинуть снежок"><option value="">Загружаем участников…</option></select><button class="btn snowball-launch" id="snowballLaunch" type="button" disabled>❄ Кинуть снежок</button></div></div></section>
 <section class="view" id="view-record"><div class="panel record-panel"><h2 id="recordTitle">Запись действия</h2><p id="recordSubtitle" class="muted">Укажи детали — запись появится в истории только после нажатия кнопки.</p><div class="custom"><label for="recordDate">Дата</label><input class="field" id="recordDate" type="date" readonly><div class="row"><div><label for="recordFrom">Время с</label><input class="field" id="recordFrom" type="time"></div><div><label for="recordTo">по</label><input class="field" id="recordTo" type="time"></div></div><label for="recordNote">Дополнение (необязательно)</label><textarea class="field" id="recordNote" rows="3" maxlength="500" placeholder="Например, гулял в парке"></textarea><button class="btn" id="recordSubmit" type="button">Записать</button><div id="recordSuccess" class="record-success hidden"><p>Запись сохранена.</p><div class="row"><button class="btn" id="recordStats" type="button">Посмотреть статистику</button><button class="btn secondary" id="recordHome" type="button">На главную</button></div></div><button class="btn secondary" id="recordCancel" type="button">Назад</button></div></div></section>
