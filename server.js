@@ -126,6 +126,18 @@ async function handle(req,res) {
   const r=await pool.query("INSERT INTO habits(user_id,title,direction,target_per_week) VALUES($1,$2,$3,$4) RETURNING id,title,direction,target_per_week,status,created_at",[u.id,title,direction,target]);
   return send(res,201,{habit:r.rows[0]});
  }
+ const habitEditMatch=route.match(new RegExp("^/api/habits/(\\d+)$"));
+ if(habitEditMatch&&req.method==="PATCH"){
+  const u=await needUser(req,res);if(!u)return;
+  const id=Number(habitEditMatch[1]),b=await body(req),title=clean(b.title,120),direction=clean(b.direction,30),target=Number(b.targetPerWeek);
+  if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная привычка."});
+  if(title.length<2)return send(res,400,{error:"Название привычки должно содержать хотя бы два символа."});
+  if(!["body","career_money","mind","development"].includes(direction))return send(res,400,{error:"Выбери одну из четырёх сфер."});
+  if(!Number.isInteger(target)||target<1||target>7)return send(res,400,{error:"Частота должна быть от 1 до 7 раз в неделю."});
+  const r=await pool.query("UPDATE habits SET title=$1,direction=$2,target_per_week=$3,updated_at=now() WHERE id=$4 AND user_id=$5 RETURNING id,title,direction,target_per_week,status",[title,direction,target,id,u.id]);
+  if(!r.rowCount)return send(res,404,{error:"Привычка не найдена."});
+  return send(res,200,{habit:r.rows[0]});
+ }
  const habitPauseMatch=route.match(new RegExp("^/api/habits/(\\d+)/pause$"));
  if(habitPauseMatch&&req.method==="POST"){
   const u=await needUser(req,res);if(!u)return;const id=Number(habitPauseMatch[1]);
