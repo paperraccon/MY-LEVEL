@@ -46,7 +46,8 @@ async function initDb() {
 }
 async function handle(req,res) {
  const url=new URL(req.url,"http://"+(req.headers.host||"localhost")), route=url.pathname;
- if(route==="/health")return send(res,200,{ok:true});
+ if(route==="/health"){await pool.query("SELECT 1");return send(res,200,{ok:true});}
+ if(route==="/sw.js"){fs.readFile(path.join(__dirname,"sw.js"),(err,data)=>{if(err){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});return res.end("Not found")}res.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});res.end(data)});return;}
  if(route.startsWith("/api/")&&!originOK(req))return send(res,403,{error:"Недопустимый источник запроса."});
  if(route==="/api/setup-status"&&req.method==="GET"){const r=await pool.query("SELECT EXISTS(SELECT 1 FROM users) AS has_users");return send(res,200,{needsSetup:!r.rows[0].has_users})}
  if(route==="/api/setup"&&req.method==="POST"){
