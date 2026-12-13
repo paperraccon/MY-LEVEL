@@ -1218,8 +1218,79 @@ body:before,body:after{display:none!important}
 }
 
 #app .mini-stat-link{display:inline-flex;align-self:flex-start;margin-top:8px;padding:5px 0;border:0;background:transparent;color:#6076c9;font:inherit;font-size:11px;font-weight:850;cursor:pointer}#app .mini-stat-link:hover{text-decoration:underline}
+
+/* Unified cozy storybook design across the whole app. */
+:root{--prime-ink:#34345f;--prime-muted:#77799c;--prime-lilac:#7775d7;--prime-blue:#5c91d8;--prime-card:#fffdfb;--prime-line:#e6e1f1;--prime-shadow:0 12px 30px #4e47751a}
+body{background:radial-gradient(ellipse at 10% 0%,#fff 0,transparent 35%),radial-gradient(ellipse at 92% 10%,#dceaff 0,transparent 32%),linear-gradient(145deg,#eef4ff 0%,#f8f2ff 52%,#fff0e8 100%);color:var(--prime-ink)}
+body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(2px 2px at 80px 110px,#b8c9ef 99%,transparent);background-size:190px 160px}
+#app .top{background:linear-gradient(115deg,#353b7c,#5659a0 60%,#7774bb);border:1px solid #7779bd;border-radius:22px;padding:12px 18px;box-shadow:0 12px 30px #343b7830}
+#app .top:after{height:2px;background:linear-gradient(90deg,#ffcf67,#ffe6a4,#b8b8ff)}
+#app .brand-crown{color:#ffe19a;text-shadow:0 3px 8px #24285b55}
+#app .title{font-size:clamp(20px,2vw,27px);letter-spacing:.035em;text-transform:none;text-shadow:none;color:#fff}
+#app .eyebrow{color:#d8dcff;letter-spacing:.14em}
+#app .player-name b,#app .player-name small,#app .top-level small,#app .top-gems b{color:#fff}
+#app .top-level .level-star{color:#ffe19a}
+#app .xp-track{background:#292e6c}
+#app .xp-fill{background:linear-gradient(90deg,#ffd56c,#fff0ad)}
+#app .top-gems{color:#fff}
+#app .top-music{background:linear-gradient(135deg,#242b69,#454b91);border:1px solid #7379bd;border-radius:15px}
+#app .music-control{background:#666db5;border:1px solid #858bd0}
+#app .layout{gap:16px}
+#app .storybook-sidebar{background:linear-gradient(180deg,#383d80,#292f6c);border:1px solid #6268aa;border-radius:22px;box-shadow:0 12px 28px #343b7828}
+#app .storybook-sidebar .navbtn{border-radius:13px}
+#app .storybook-sidebar .navbtn.active,#app .storybook-sidebar .navbtn:hover{background:linear-gradient(100deg,#697fe1,#586bc9);box-shadow:0 4px 0 #424f9e}
+#app .sidebar-mascot{background:linear-gradient(145deg,#474d96,#363d7d);border:1px solid #666db0}
+#app .storybook-hero{background:linear-gradient(135deg,#aebde9 0%,#eac9d9 55%,#f8d7b4 100%);border:1px solid #fff;border-radius:26px;box-shadow:var(--prime-shadow)}
+#app .storybook-scene{border:1px solid #ffffffaa;box-shadow:0 8px 20px #4b477b24}
+#app .today-card{border:1px solid #fff;border-radius:22px;box-shadow:0 14px 28px #4b3f7030}
+#app .today-card h1{color:#343565}
+#app .today-action{border-radius:15px;background:linear-gradient(180deg,#ffe17e,#ffc14a);box-shadow:0 5px 0 #dfa02e,0 9px 18px #d89d3440}
+#app .mini-stat,#app .lower-card{border:1px solid #fff;border-radius:20px;box-shadow:0 9px 22px #5148751b}
+#app .mini-stat>strong{color:#5554a0}
+#app .panel{background:linear-gradient(145deg,#fffefd,#fbfaff);border:1px solid var(--prime-line);border-radius:20px;color:var(--prime-ink);box-shadow:var(--prime-shadow)}
+#app .panel h2,#app .panel h3{color:var(--prime-ink)}
+#app .panel .muted,#app .muted{color:var(--prime-muted)}
+#app .field,#app select.field,#app textarea.field{background:#fff;border:1px solid #dedcf0;border-radius:12px;color:#37365f;box-shadow:inset 0 1px 2px #4c477008}
+#app .field:focus{outline:3px solid #b9c5ff70;border-color:#898de0}
+#app .btn{border:1px solid #7779d0;border-radius:12px;background:linear-gradient(180deg,#777fe0,#5969c7);box-shadow:0 4px 0 #4654a8;color:#fff}
+#app .btn.secondary{background:#eff0ff;border:1px solid #dedffc;color:#505a9b;box-shadow:none}
+#app .btn.negative{background:linear-gradient(180deg,#e77f91,#c95770);border-color:#d66b80;box-shadow:0 4px 0 #a94359;color:#fff}
+#app .life-card,#app .goal-card,#app .metric{background:linear-gradient(145deg,#fff,#f4f4ff);border:1px solid #e4e3f4;border-radius:17px;box-shadow:0 7px 18px #4d47750c}
+#app .goal-progress,#app .bar,#app .statbar{background:#e8e8f4}
+#app .goal-progress i{background:linear-gradient(90deg,#62c9a6,#69a5e8)}
+#app .metric strong{color:#6264b8}
+#app .entry{border-color:#ebe8f3}
+#app .action{background:linear-gradient(145deg,#fff,#f0f3ff);border:1px solid #dedff2;border-radius:14px;color:#37365f}
+#app .action:hover{border-color:#9ba6e5;box-shadow:0 6px 16px #5559a51c}
+#app .remove-action{border-radius:12px;border-color:#e7dce5}
+#app .profile-cover{border-radius:22px}
+#app .achievement-item{border-radius:17px;background:linear-gradient(145deg,#fff,#f7f5ff);border-color:#e5e1f3}
+#app .achievement-item.earned{background:linear-gradient(145deg,#fff9e8,#fff2d6);border-color:#f0d48a}
+#app .member-admin-row,#app .appeal-card{border-color:#e8e5f1}
+#app .toast{background:#383d80;border:1px solid #747bd0;border-radius:14px}
+#auth.wrap{max-width:460px;margin:8vh auto}
+#auth .panel{border-radius:24px;padding:28px;background:linear-gradient(145deg,#fff,#f7f5ff);box-shadow:0 18px 45px #4b477522}
+#auth h1{color:#383b7b;letter-spacing:.02em}
+#auth .eyebrow{color:#7275c5}
+#auth .btn{border-radius:13px;background:linear-gradient(180deg,#777fe0,#5969c7);box-shadow:0 4px 0 #4654a8}
+.recovery-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 10%,#fff 0,transparent 35%),linear-gradient(145deg,#edf4ff,#f7f0ff 55%,#ffefe3);color:#37365f}
+.recovery-inner{width:min(520px,100%);padding:38px 34px;text-align:center;border:1px solid #fff;border-radius:28px;background:#ffffffdf;box-shadow:0 22px 60px #45407825;backdrop-filter:blur(10px)}
+.recovery-scene{position:relative;width:170px;height:120px;margin:0 auto 15px;border-radius:26px;background:linear-gradient(145deg,#b7c9f0,#e9c5dc 65%,#f8d9b8);display:grid;place-items:center;overflow:hidden}
+.recovery-crown{font-size:62px;color:#fff0a8;text-shadow:0 5px 12px #49477b55;transform:translateY(-3px)}
+.recovery-star{position:absolute;top:14px;left:25px;color:#fff;font-size:24px}
+.recovery-cat{position:absolute;right:13px;bottom:2px;font-size:42px}
+.recovery-kicker{font-size:10px;font-weight:850;letter-spacing:.14em;color:#8586b7}
+.recovery-inner h1{margin:10px 0;color:#3b3b78;font-size:clamp(25px,5vw,36px)}
+.recovery-inner p{margin:0 auto 22px;max-width:360px;color:#77799c;line-height:1.6}
+.recovery-progress{height:9px;overflow:hidden;border-radius:99px;background:#e8e7f5;margin:0 auto 23px;max-width:260px}
+.recovery-progress i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b83df,#f5c46b);animation:recoveryTravel 1.8s ease-in-out infinite alternate}
+@keyframes recoveryTravel{from{transform:translateX(-20%)}to{transform:translateX(160%)}}
+.recovery-retry{border:0;border-radius:13px;padding:12px 20px;background:linear-gradient(180deg,#777fe0,#5969c7);color:white;font-weight:800;box-shadow:0 4px 0 #4654a8;cursor:pointer}
+@media(max-width:760px){#app .top{border-radius:17px}#app .storybook-sidebar{border-radius:17px}#app .panel{padding:17px}#app .home-snowball-controls{flex-wrap:wrap}}
+@media(max-width:430px){.recovery-inner{padding:28px 20px}}
+
 </style></head>
-<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-fight" aria-hidden="true"><span class="recovery-boxer">🥊</span><span class="recovery-glove">🥊</span><span class="recovery-impact">💥</span></div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Сайт проводит разминку и разбирается с обновлением. Скоро вернётся в строй.</p><div class="recovery-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
+<body class="auth-checking"><main id="recovery" class="recovery-screen" role="status" aria-live="polite"><div class="recovery-inner"><div class="recovery-scene" aria-hidden="true"><span class="recovery-star">✦</span><span class="recovery-crown">♛</span><span class="recovery-cat">🐈</span></div><div class="recovery-kicker">МОЙ ПРАЙМ · ПАУЗА НА ПЕРЕЗАГРУЗКУ</div><h1>Поднимается мотивация</h1><p id="recoveryMessage">Мы немного приводим комнату в порядок. Скоро можно будет продолжить свой путь.</p><div class="recovery-progress"><i></i></div><button class="recovery-retry" type="button" onclick="location.reload()">Попробовать снова</button></div></main>
 
 <main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
 <form id="authForm">
