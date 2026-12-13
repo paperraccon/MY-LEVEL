@@ -46,6 +46,16 @@ async function initDb() {
  "CREATE TABLE IF NOT EXISTS life_checkins (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,body SMALLINT NOT NULL CHECK(body BETWEEN 1 AND 5),mind SMALLINT NOT NULL CHECK(mind BETWEEN 1 AND 5),career SMALLINT NOT NULL CHECK(career BETWEEN 1 AND 5),head SMALLINT NOT NULL CHECK(head BETWEEN 1 AND 5),notes JSONB NOT NULL DEFAULT jsonb_build_object(),created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS life_checkins_user_date_idx ON life_checkins(user_id,created_at DESC)",
  "CREATE TABLE IF NOT EXISTS appeals (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,message TEXT NOT NULL,reply TEXT,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','answered')),created_at TIMESTAMPTZ NOT NULL DEFAULT now(),answered_at TIMESTAMPTZ)"
+
+ "CREATE TABLE IF NOT EXISTS goals (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed','paused','archived')),deadline DATE,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),completed_at TIMESTAMPTZ)",
+ "CREATE INDEX IF NOT EXISTS goals_user_status_idx ON goals(user_id,status,created_at DESC)",
+ "CREATE TABLE IF NOT EXISTS goal_steps (id BIGSERIAL PRIMARY KEY,goal_id BIGINT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,title TEXT NOT NULL,sort_order INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),completed_at TIMESTAMPTZ)",
+ "CREATE INDEX IF NOT EXISTS goal_steps_goal_order_idx ON goal_steps(goal_id,sort_order,id)",
+ "CREATE TABLE IF NOT EXISTS activity_events (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,step_id BIGINT REFERENCES goal_steps(id) ON DELETE SET NULL,goal_title TEXT NOT NULL DEFAULT '',source_type TEXT NOT NULL CHECK(source_type IN ('action','goal_step')),title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),note TEXT NOT NULL DEFAULT '',duration_minutes INTEGER CHECK(duration_minutes BETWEEN 0 AND 1440),occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),xp_awarded INTEGER NOT NULL DEFAULT 8 CHECK(xp_awarded>=0),idempotency_key TEXT,reversed_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),UNIQUE(user_id,idempotency_key))",
+ "CREATE INDEX IF NOT EXISTS activity_events_user_date_idx ON activity_events(user_id,occurred_at DESC) WHERE reversed_at IS NULL",
+ "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
+ "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+ "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
  ].join(";"));
 }
 async function handle(req,res) {
@@ -74,6 +84,100 @@ async function handle(req,res) {
  if(route==="/api/me/events"&&req.method==="GET"){const u=await needUser(req,res);if(!u)return;const r=await pool.query("SELECT e.id,e.event_type,e.payload,e.created_at,COALESCE(a.display_name,'Управляющий') AS actor_name FROM member_events e LEFT JOIN users a ON a.id=e.actor_user_id WHERE e.target_user_id=$1 AND e.seen_at IS NULL ORDER BY e.id LIMIT 20",[u.id]);if(r.rowCount)await pool.query("UPDATE member_events SET seen_at=now() WHERE id=ANY($1::bigint[])",[r.rows.map(x=>x.id)]);return send(res,200,{items:r.rows})}
  if(route==="/api/profile/avatar"&&req.method==="PUT"){const u=await needUser(req,res);if(!u)return;const b=await body(req),avatar=typeof b.avatarData==="string"?b.avatarData:"";if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(avatar)||avatar.length>60000)return send(res,400,{error:"Изображение не подходит. Загрузи JPG или другое фото ещё раз."});await pool.query("UPDATE users SET avatar_data=$1 WHERE id=$2",[avatar,u.id]);return send(res,200,{ok:true,avatarData:avatar})}
  if(route==="/api/profile/name"&&req.method==="PUT"){const u=await needUser(req,res);if(!u)return;const b=await body(req),name=clean(b.displayName,40);if(name.length<2)return send(res,400,{error:"Имя должно содержать хотя бы 2 символа."});await pool.query("UPDATE users SET display_name=$1 WHERE id=$2",[name,u.id]);return send(res,200,{ok:true,displayName:name})}
+
+
+ // New normalized workspace API. Legacy routes remain temporarily for a no-downtime UI switch.
+ if(route==="/api/workspace"&&req.method==="GET"){
+  const u=await needUser(req,res);if(!u)return;
+  const [goals,steps,actions,events]=await Promise.all([
+   pool.query("SELECT id,title,description,direction,status,deadline,created_at,updated_at,completed_at FROM goals WHERE user_id=$1 AND status<>'archived' ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'paused' THEN 1 ELSE 2 END,created_at DESC",[u.id]),
+   pool.query("SELECT s.id,s.goal_id,s.title,s.sort_order,s.created_at,s.completed_at FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE g.user_id=$1 ORDER BY s.goal_id,s.sort_order,s.id",[u.id]),
+   pool.query("SELECT id,title,direction,goal_id,created_at FROM action_templates WHERE user_id=$1 ORDER BY created_at DESC LIMIT 40",[u.id]),
+   pool.query("SELECT e.id,e.goal_id,e.step_id,e.goal_title,e.source_type,e.title,e.direction,e.note,e.duration_minutes,e.occurred_at,e.xp_awarded,e.reversed_at FROM activity_events e WHERE e.user_id=$1 ORDER BY e.occurred_at DESC,e.id DESC LIMIT 300",[u.id])
+  ]);
+  const byGoal=new Map();for(const step of steps.rows){const key=String(step.goal_id);if(!byGoal.has(key))byGoal.set(key,[]);byGoal.get(key).push(step)}
+  return send(res,200,{goals:goals.rows.map(g=>({...g,steps:byGoal.get(String(g.id))||[]})),actions:actions.rows,events:events.rows});
+ }
+ if(route==="/api/goals"&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,120),description=clean(b.description,1000),direction=clean(b.direction,30),deadline=clean(b.deadline,10);
+  if(title.length<2)return send(res,400,{error:"Название цели должно содержать хотя бы два символа."});
+  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери одно из трёх направлений."});
+  if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline))return send(res,400,{error:"Проверь дату цели."});
+  const r=await pool.query("INSERT INTO goals(user_id,title,description,direction,deadline) VALUES($1,$2,$3,$4,$5) RETURNING id,title,description,direction,status,deadline,created_at,updated_at,completed_at",[u.id,title,description,direction,deadline||null]);
+  return send(res,201,{goal:{...r.rows[0],steps:[]}});
+ }
+ const goalStepsMatch=route.match(new RegExp("^/api/goals/(\\d+)/steps$"));
+ if(goalStepsMatch&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const goalId=Number(goalStepsMatch[1]),b=await body(req),title=clean(b.title,140);
+  if(!Number.isSafeInteger(goalId)||goalId<1)return send(res,400,{error:"Некорректная цель."});
+  if(title.length<2)return send(res,400,{error:"Опиши конкретный шаг чуть подробнее."});
+  const c=await pool.connect();try{await c.query("BEGIN");const goal=await c.query("SELECT id,status FROM goals WHERE id=$1 AND user_id=$2 FOR UPDATE",[goalId,u.id]);if(!goal.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Цель не найдена."})}if(goal.rows[0].status==="archived"){await c.query("ROLLBACK");return send(res,409,{error:"В архивную цель нельзя добавлять шаги."})}const count=await c.query("SELECT count(*)::int AS n FROM goal_steps WHERE goal_id=$1",[goalId]);if(count.rows[0].n>=50){await c.query("ROLLBACK");return send(res,409,{error:"У цели уже 50 шагов. Разбей её на более понятные части."})}const step=await c.query("INSERT INTO goal_steps(goal_id,title,sort_order) VALUES($1,$2,$3) RETURNING id,goal_id,title,sort_order,created_at,completed_at",[goalId,title,count.rows[0].n]);await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[goalId]);await c.query("COMMIT");return send(res,201,{step:step.rows[0]})}catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }
+ const stepToggleMatch=route.match(new RegExp("^/api/steps/(\\d+)/toggle$"));
+ if(stepToggleMatch&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const stepId=Number(stepToggleMatch[1]);if(!Number.isSafeInteger(stepId)||stepId<1)return send(res,400,{error:"Некорректный шаг."});
+  const c=await pool.connect();try{await c.query("BEGIN");const found=await c.query("SELECT s.id,s.goal_id,s.title,s.completed_at,g.user_id,g.direction,g.title AS goal_title FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE s.id=$1 AND g.user_id=$2 FOR UPDATE OF s,g",[stepId,u.id]);if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Шаг не найден."})}const step=found.rows[0];
+   if(step.completed_at){await c.query("UPDATE goal_steps SET completed_at=NULL,updated_at=now() WHERE id=$1",[stepId]);await c.query("UPDATE activity_events SET reversed_at=now() WHERE id=(SELECT id FROM activity_events WHERE step_id=$1 AND user_id=$2 AND source_type='goal_step' AND reversed_at IS NULL ORDER BY occurred_at DESC,id DESC LIMIT 1)",[stepId,u.id]);await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);}
+   else{await c.query("INSERT INTO activity_events(user_id,goal_id,step_id,goal_title,source_type,title,direction,xp_awarded) VALUES($1,$2,$3,$4,'goal_step',$5,$6,8)",[u.id,step.goal_id,stepId,step.goal_title,step.title,step.direction]);await c.query("UPDATE goal_steps SET completed_at=now(),updated_at=now() WHERE id=$1",[stepId]);const totals=await c.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE completed_at IS NOT NULL)::int AS done FROM goal_steps WHERE goal_id=$1",[step.goal_id]);if(totals.rows[0].total>0&&totals.rows[0].total===totals.rows[0].done)await c.query("UPDATE goals SET status='completed',completed_at=now(),updated_at=now() WHERE id=$1",[step.goal_id]);else await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[step.goal_id]);}
+   await c.query("COMMIT");return send(res,200,{ok:true,completed:!step.completed_at});
+  }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }
+ const stepDeleteMatch=route.match(new RegExp("^/api/steps/(\\d+)$"));
+ if(stepDeleteMatch&&req.method==="DELETE"){
+  const u=await needUser(req,res);if(!u)return;const id=Number(stepDeleteMatch[1]);if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректный шаг."});
+  const c=await pool.connect();try{await c.query("BEGIN");const found=await c.query("SELECT s.id,s.goal_id FROM goal_steps s JOIN goals g ON g.id=s.goal_id WHERE s.id=$1 AND g.user_id=$2 FOR UPDATE OF s,g",[id,u.id]);if(!found.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Шаг не найден."})}const goalId=found.rows[0].goal_id;await c.query("DELETE FROM goal_steps WHERE id=$1",[id]);const totals=await c.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE completed_at IS NOT NULL)::int AS done FROM goal_steps WHERE goal_id=$1",[goalId]);if(totals.rows[0].total>0&&totals.rows[0].total===totals.rows[0].done)await c.query("UPDATE goals SET status='completed',completed_at=COALESCE(completed_at,now()),updated_at=now() WHERE id=$1",[goalId]);else await c.query("UPDATE goals SET status='active',completed_at=NULL,updated_at=now() WHERE id=$1",[goalId]);await c.query("COMMIT");return send(res,200,{ok:true})}catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }
+ const goalDeleteMatch=route.match(new RegExp("^/api/goals/(\\d+)$"));
+ if(goalDeleteMatch&&req.method==="DELETE"){
+  const u=await needUser(req,res);if(!u)return;const id=Number(goalDeleteMatch[1]);if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректная цель."});const r=await pool.query("DELETE FROM goals WHERE id=$1 AND user_id=$2 RETURNING id",[id,u.id]);return r.rowCount?send(res,200,{ok:true}):send(res,404,{error:"Цель не найдена."});
+ }
+ const actionDeleteMatch=route.match(new RegExp("^/api/action-templates/(\\d+)$"));
+ if(actionDeleteMatch&&req.method==="DELETE"){
+  const u=await needUser(req,res);if(!u)return;const id=Number(actionDeleteMatch[1]);if(!Number.isSafeInteger(id)||id<1)return send(res,400,{error:"Некорректное действие."});const r=await pool.query("DELETE FROM action_templates WHERE id=$1 AND user_id=$2 RETURNING id",[id,u.id]);return r.rowCount?send(res,200,{ok:true}):send(res,404,{error:"Быстрое действие не найдено."});
+ }
+ if(route==="/api/action-templates"&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,100),direction=clean(b.direction,30),goalId=b.goalId?Number(b.goalId):null;
+  if(title.length<2)return send(res,400,{error:"Название действия должно содержать хотя бы два символа."});
+  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери направление действия."});
+  if(goalId!==null&&(!Number.isSafeInteger(goalId)||goalId<1))return send(res,400,{error:"Некорректная цель."});
+  if(goalId!==null){const g=await pool.query("SELECT id FROM goals WHERE id=$1 AND user_id=$2 AND status IN ('active','paused')",[goalId,u.id]);if(!g.rowCount)return send(res,404,{error:"Связанная цель не найдена."})}
+  const count=await pool.query("SELECT count(*)::int AS n FROM action_templates WHERE user_id=$1",[u.id]);if(count.rows[0].n>=40)return send(res,409,{error:"Слишком много быстрых действий. Удали те, которыми больше не пользуешься."});
+  const duplicate=await pool.query("SELECT id FROM action_templates WHERE user_id=$1 AND lower(title)=lower($2) LIMIT 1",[u.id,title]);if(duplicate.rowCount)return send(res,409,{error:"Такое быстрое действие уже есть."});
+  const r=await pool.query("INSERT INTO action_templates(user_id,title,direction,goal_id) VALUES($1,$2,$3,$4) RETURNING id,title,direction,goal_id,created_at",[u.id,title,direction,goalId]);return send(res,201,{action:r.rows[0]});
+ }
+ if(route==="/api/activity"&&req.method==="POST"){
+  const u=await needUser(req,res);if(!u)return;const b=await body(req),title=clean(b.title,120),direction=clean(b.direction,30),note=clean(b.note,1000),goalId=b.goalId?Number(b.goalId):null,duration=b.durationMinutes===null||b.durationMinutes===undefined?null:Number(b.durationMinutes),idempotencyKey=clean(b.idempotencyKey,100);
+  if(title.length<2)return send(res,400,{error:"Название выполненного действия слишком короткое."});
+  if(!["body","career_money","mind"].includes(direction))return send(res,400,{error:"Выбери одно из трёх направлений."});
+  if(duration!==null&&(!Number.isInteger(duration)||duration<0||duration>1440))return send(res,400,{error:"Продолжительность должна быть от 0 до 1440 минут."});
+  if(goalId!==null&&(!Number.isSafeInteger(goalId)||goalId<1))return send(res,400,{error:"Некорректная цель."});
+  let goalTitle="";if(goalId!==null){const g=await pool.query("SELECT title,direction FROM goals WHERE id=$1 AND user_id=$2 AND status IN ('active','paused')",[goalId,u.id]);if(!g.rowCount)return send(res,404,{error:"Связанная цель не найдена или уже завершена."});goalTitle=g.rows[0].title;if(g.rows[0].direction!==direction)return send(res,400,{error:"Действие и цель должны относиться к одному направлению."})}
+  const rawWhen=clean(b.happenedAt,40),parsed=rawWhen?new Date(rawWhen):new Date();if(Number.isNaN(parsed.getTime())||parsed.getTime()>Date.now()+86400000)return send(res,400,{error:"Проверь дату и время выполнения."});
+  const key=idempotencyKey||crypto.randomUUID();
+  const r=await pool.query("INSERT INTO activity_events(user_id,goal_id,goal_title,source_type,title,direction,note,duration_minutes,occurred_at,xp_awarded,idempotency_key) VALUES($1,$2,$3,'action',$4,$5,$6,$7,$8,8,$9) ON CONFLICT(user_id,idempotency_key) DO NOTHING RETURNING id,title,direction,goal_id,goal_title,note,duration_minutes,occurred_at,xp_awarded,reversed_at",[u.id,goalId,goalTitle,title,direction,note,duration,parsed.toISOString(),key]);
+  if(!r.rowCount){const existing=await pool.query("SELECT id,title,direction,goal_id,goal_title,note,duration_minutes,occurred_at,xp_awarded,reversed_at FROM activity_events WHERE user_id=$1 AND idempotency_key=$2",[u.id,key]);return send(res,200,{event:existing.rows[0],duplicate:true})}
+  return send(res,201,{event:r.rows[0]});
+ }
+ if(route==="/api/analytics"&&req.method==="GET"){
+  const u=await needUser(req,res);if(!u)return;let tz=clean(url.searchParams.get("tz"),80)||"UTC";try{new Intl.DateTimeFormat("en-US",{timeZone:tz}).format()}catch{tz="UTC"}
+  const [summary,byDirection,steps,goals,days,recentDates]=await Promise.all([
+   pool.query("SELECT count(*) FILTER(WHERE occurred_at>=now()-interval '7 days')::int AS actions7d,count(*) FILTER(WHERE occurred_at>=now()-interval '30 days')::int AS actions30d,count(DISTINCT (occurred_at AT TIME ZONE $2)::date) FILTER(WHERE occurred_at>=now()-interval '7 days')::int AS activeDays7d,coalesce(sum(xp_awarded),0)::int AS xp,count(*) FILTER(WHERE source_type='goal_step')::int AS completedSteps FROM activity_events WHERE user_id=$1 AND reversed_at IS NULL",[u.id,tz]),
+   pool.query("SELECT direction,count(*) FILTER(WHERE occurred_at>=now()-interval '7 days')::int AS actions7d,coalesce(sum(duration_minutes) FILTER(WHERE occurred_at>=now()-interval '7 days'),0)::int AS minutes7d,count(*) FILTER(WHERE source_type='goal_step' AND occurred_at>=now()-interval '7 days')::int AS steps7d FROM activity_events WHERE user_id=$1 AND reversed_at IS NULL GROUP BY direction",[u.id]),
+   pool.query("SELECT g.direction,count(s.id)::int AS total,count(s.id) FILTER(WHERE s.completed_at IS NOT NULL)::int AS completed FROM goals g LEFT JOIN goal_steps s ON s.goal_id=g.id WHERE g.user_id=$1 AND g.status<>'archived' GROUP BY g.direction",[u.id]),
+   pool.query("SELECT count(*) FILTER(WHERE status IN ('active','paused'))::int AS active,count(*) FILTER(WHERE status='completed')::int AS completed FROM goals WHERE user_id=$1 AND status<>'archived'",[u.id]),
+   pool.query("SELECT d.day::date AS day,count(e.id)::int AS total FROM generate_series((now() AT TIME ZONE $2)::date-6,(now() AT TIME ZONE $2)::date,interval '1 day') AS d(day) LEFT JOIN activity_events e ON e.user_id=$1 AND e.reversed_at IS NULL AND (e.occurred_at AT TIME ZONE $2)::date=d.day::date GROUP BY d.day ORDER BY d.day",[u.id,tz]),
+   pool.query("SELECT DISTINCT (occurred_at AT TIME ZONE $2)::date AS day FROM activity_events WHERE user_id=$1 AND reversed_at IS NULL AND occurred_at>=now()-interval '60 days' ORDER BY day DESC",[u.id,tz])
+  ]);
+  const base=summary.rows[0]||{},directionRows=byDirection.rows,stepRows=steps.rows,goalCounts=goals.rows[0]||{};
+  const directions=["body","career_money","mind"].map(key=>{const a=directionRows.find(x=>x.direction===key)||{},s=stepRows.find(x=>x.direction===key)||{};return {key,actions7d:a.actions7d||0,minutes7d:a.minutes7d||0,steps7d:a.steps7d||0,totalSteps:s.total||0,completedSteps:s.completed||0}});
+  const activeDates=new Set(recentDates.rows.map(x=>String(x.day).slice(0,10)));
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const today=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;
+  let streak=0;for(let n=0;n<60;n++){const d=new Date(Date.parse(today+"T00:00:00Z")-n*86400000).toISOString().slice(0,10);if(activeDates.has(d))streak++;else if(n>0)break}
+  const totalEvents=Number(base.actions30d||0),completedSteps=Number(base.completedSteps||0);
+  const achievements={firstAction:totalEvents>0,threeActions:Number(base.actions7d||0)>=3,threeDays:Number(base.activeDays7d||0)>=3,firstGoal:Number(goalCounts.completed||0)>0,fiveSteps:completedSteps>=5,allDirections:directions.every(x=>x.actions7d>0)};
+  return send(res,200,{actions7d:base.actions7d||0,actions30d:base.actions30d||0,activeDays7d:base.activeDays7d||0,xp:base.xp||0,level:levelForXp(Number(base.xp||0)),completedSteps,activeGoals:goalCounts.active||0,completedGoals:goalCounts.completed||0,streak,directions,days:days.rows.map(x=>({day:String(x.day).slice(0,10),count:x.total})),achievements});
+ }
 
  if(route==="/api/life"&&req.method==="GET"){const u=await needUser(req,res);if(!u)return;const r=await pool.query("SELECT id,body,mind,career,head,notes,created_at FROM life_checkins WHERE user_id=$1 ORDER BY created_at DESC LIMIT 30",[u.id]);return send(res,200,{items:r.rows})}
  if(route==="/api/life"&&req.method==="POST"){const u=await needUser(req,res);if(!u)return;const b=await body(req),v=[Number(b.body),Number(b.mind),Number(b.career),Number(b.head)];if(v.some(x=>!Number.isInteger(x)||x<1||x>5))return send(res,400,{error:"Оценки должны быть от 1 до 5."});const notes={};for(const k of ["body","mind","career","head"])notes[k]=clean(b.notes&&b.notes[k],500);const r=await pool.query("INSERT INTO life_checkins(user_id,body,mind,career,head,notes) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,body,mind,career,head,notes,created_at",[u.id,...v,JSON.stringify(notes)]);return send(res,201,{item:r.rows[0]})}
