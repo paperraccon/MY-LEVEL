@@ -1180,10 +1180,9 @@ body:before,body:after{display:none!important}
   <button class="navbtn" data-view="profile" type="button"><span>♙</span>Профиль</button>
   <button class="navbtn" data-view="goals" type="button"><span>◎</span>Цели</button>
   <button class="navbtn" data-view="progress" type="button"><span>▥</span>Статистика</button>
-  <button class="navbtn" data-view="participants" type="button"><span>♜</span>Достижения</button>
+  <button class="navbtn" data-view="participants" type="button"><span>♜</span>Рейтинг</button>
   <button class="navbtn" data-view="progress" type="button"><span>◷</span>История</button>
   <button class="navbtn" data-view="manager" type="button"><span>⚙</span>Управление</button>
-  <button class="navbtn" data-view="manager" type="button"><span>?</span>Помощь</button>
  </div>
  <div class="sidebar-mascot"><div class="sleeping-cat">🐈</div><b>Хорошего дня!</b><small>Каждый шаг имеет значение</small></div>
 </aside><div class="content">
@@ -1352,4 +1351,22 @@ const snowballLaunch=$('snowballLaunch');if(snowballLaunch)snowballLaunch.addEve
 async function loadLeaderboard(){try{const r=await api('/api/leaderboard');$('leaderboard').innerHTML=r.items.map((x,i)=>'<div class="rank"><div class="rankuser">'+(x.avatarData?'<img class="avatar small" alt="" src="'+x.avatarData+'">':'<div class="avatar small">'+esc(initials(x.displayName))+'</div>')+'<span>'+esc(x.displayName)+'</span></div><strong>Ур. '+x.level+' · '+x.xp+' XP</strong></div>').join('')||'<div class="empty">Пока нет участников.</div>';const picker=$('snowballTarget');if(picker){picker.innerHTML=r.items.map(x=>'<option value="'+x.id+'">'+esc(x.displayName)+(Number(x.id)===Number(user.id)?' · это я':'')+'</option>').join('');picker.value=String(user.id);$('snowballLaunch').disabled=!r.items.length}}catch(e){$('leaderboard').innerHTML='<div class="empty">Не удалось загрузить рейтинг.</div>';if($('snowballTarget'))$('snowballTarget').innerHTML='<option value="">Не удалось загрузить участников</option>'}}
 (async()=>{try{const r=await api('/api/me');await enter(r.user,false)}catch{if(!document.body.classList.contains('recovery-mode')){try{await loadAuth()}catch{showRecovery('Сайт пока недоступен. Как только он вернётся, мы обновим страницу.')}}}finally{if(!document.body.classList.contains('recovery-mode'))document.body.classList.remove('auth-checking')}})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}))}
+
+/* Keep the home dashboard connected to live account data. */
+const storybookBaseRender=render;
+render=function(){
+ storybookBaseRender();
+ const lvl=$('level')?.textContent||'1',xpText=$('xp')?.textContent||'0',bar=$('xpbar')?.style.width||'0%';
+ if($('homeLevel'))$('homeLevel').textContent=lvl;
+ if($('homeXp'))$('homeXp').textContent=xpText+' XP';
+ if($('homeXpBar'))$('homeXpBar').style.width=bar;
+ if($('homeGoals')){
+  const goals=(data.goals||[]).filter(g=>g.status!=='done').slice(0,2);
+  $('homeGoals').innerHTML=goals.length?goals.map(g=>'<p>🎯 '+escapeHtml(g.title||'Цель')+'</p>').join(''):'<p>Пока нет активных целей. Добавь первую!</p>';
+ }
+ const areas=data.lifeAreas||{};
+ const setArea=(id,key)=>{const el=$(id);if(el){const score=Number(areas[key]?.score||0);el.textContent=score?Math.round(score/5*100)+'%':'—'}};
+ setArea('homeBody','body');setArea('homeHead','head');setArea('homeCareer','career');setArea('homeMind','mind');
+};
+
 </script></body></html>
