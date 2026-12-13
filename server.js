@@ -35,6 +35,7 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS member_events_unseen_idx ON member_events(target_user_id,seen_at,id)",
  "CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TIMESTAMPTZ NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE TABLE IF NOT EXISTS auth_rate_limits (bucket_key TEXT PRIMARY KEY,window_started_at TIMESTAMPTZ NOT NULL,attempt_count INTEGER NOT NULL DEFAULT 0)",
+ "CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY,applied_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS auth_rate_limits_window_idx ON auth_rate_limits(window_started_at)",
  "CREATE TABLE IF NOT EXISTS invites (code_hash TEXT PRIMARY KEY,id BIGSERIAL UNIQUE,created_by BIGINT NOT NULL REFERENCES users(id),expires_at TIMESTAMPTZ NOT NULL,used_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "ALTER TABLE invites ADD COLUMN IF NOT EXISTS id BIGSERIAL",
@@ -51,8 +52,24 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
  "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
- "DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='goals'::regclass AND conname='goals_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE goals DROP CONSTRAINT IF EXISTS goals_direction_check; ALTER TABLE goals ADD CONSTRAINT goals_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='activity_events'::regclass AND conname='activity_events_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE activity_events DROP CONSTRAINT IF EXISTS activity_events_direction_check; ALTER TABLE activity_events ADD CONSTRAINT activity_events_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='action_templates'::regclass AND conname='action_templates_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE action_templates DROP CONSTRAINT IF EXISTS action_templates_direction_check; ALTER TABLE action_templates ADD CONSTRAINT action_templates_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; END $",
  ].join(";"));
+ const c=await pool.connect();
+ try {
+  await c.query("BEGIN");
+  await c.query("SELECT pg_advisory_xact_lock(424243)");
+  const applied=await c.query("SELECT 1 FROM schema_migrations WHERE version=$1",["four-life-spheres-v1"]);
+  if(!applied.rowCount){
+   await c.query("ALTER TABLE goals DROP CONSTRAINT IF EXISTS goals_direction_check");
+   await c.query("ALTER TABLE goals ADD CONSTRAINT goals_direction_check CHECK(direction IN ('body','career_money','mind','development'))");
+   await c.query("ALTER TABLE activity_events DROP CONSTRAINT IF EXISTS activity_events_direction_check");
+   await c.query("ALTER TABLE activity_events ADD CONSTRAINT activity_events_direction_check CHECK(direction IN ('body','career_money','mind','development'))");
+   await c.query("ALTER TABLE action_templates DROP CONSTRAINT IF EXISTS action_templates_direction_check");
+   await c.query("ALTER TABLE action_templates ADD CONSTRAINT action_templates_direction_check CHECK(direction IN ('body','career_money','mind','development'))");
+   await c.query("INSERT INTO schema_migrations(version) VALUES($1)",["four-life-spheres-v1"]);
+  }
+  await c.query("COMMIT");
+ } catch(e) { await c.query("ROLLBACK"); throw e; }
+ finally { c.release(); }
 }
 async function handle(req,res) {
  const url=new URL(req.url,"http://"+(req.headers.host||"localhost")), route=url.pathname;
