@@ -51,20 +51,7 @@ async function initDb() {
  "CREATE INDEX IF NOT EXISTS activity_events_user_direction_idx ON activity_events(user_id,direction,occurred_at DESC) WHERE reversed_at IS NULL",
  "CREATE TABLE IF NOT EXISTS action_templates (id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('body','career_money','mind','development')),goal_id BIGINT REFERENCES goals(id) ON DELETE SET NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
  "CREATE INDEX IF NOT EXISTS action_templates_user_idx ON action_templates(user_id,created_at DESC)",
- "DO $$ BEGIN
- IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='goals'::regclass AND conname='goals_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
-  ALTER TABLE goals DROP CONSTRAINT IF EXISTS goals_direction_check;
-  ALTER TABLE goals ADD CONSTRAINT goals_direction_check CHECK(direction IN ('body','career_money','mind','development'));
- END IF;
- IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='activity_events'::regclass AND conname='activity_events_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
-  ALTER TABLE activity_events DROP CONSTRAINT IF EXISTS activity_events_direction_check;
-  ALTER TABLE activity_events ADD CONSTRAINT activity_events_direction_check CHECK(direction IN ('body','career_money','mind','development'));
- END IF;
- IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='action_templates'::regclass AND conname='action_templates_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN
-  ALTER TABLE action_templates DROP CONSTRAINT IF EXISTS action_templates_direction_check;
-  ALTER TABLE action_templates ADD CONSTRAINT action_templates_direction_check CHECK(direction IN ('body','career_money','mind','development'));
- END IF;
-END $$",
+ "DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='goals'::regclass AND conname='goals_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE goals DROP CONSTRAINT IF EXISTS goals_direction_check; ALTER TABLE goals ADD CONSTRAINT goals_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='activity_events'::regclass AND conname='activity_events_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE activity_events DROP CONSTRAINT IF EXISTS activity_events_direction_check; ALTER TABLE activity_events ADD CONSTRAINT activity_events_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='action_templates'::regclass AND conname='action_templates_direction_check' AND pg_get_constraintdef(oid) LIKE '%development%') THEN ALTER TABLE action_templates DROP CONSTRAINT IF EXISTS action_templates_direction_check; ALTER TABLE action_templates ADD CONSTRAINT action_templates_direction_check CHECK(direction IN ('body','career_money','mind','development')); END IF; END $",
  ].join(";"));
 }
 async function handle(req,res) {
