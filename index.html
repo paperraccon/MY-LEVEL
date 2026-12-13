@@ -1362,7 +1362,7 @@ render=function(){
  if($('homeXpBar'))$('homeXpBar').style.width=bar;
  if($('homeGoals')){
   const goals=(data.goals||[]).filter(g=>g.status!=='done').slice(0,2);
-  $('homeGoals').innerHTML=goals.length?goals.map(g=>'<p>🎯 '+escapeHtml(g.title||'Цель')+'</p>').join(''):'<p>Пока нет активных целей. Добавь первую!</p>';
+  $('homeGoals').textContent=goals.length?goals.map(g=>'🎯 '+(g.title||'Цель')).join(' · '):'Пока нет активных целей. Добавь первую!';
  }
  const areas=data.lifeAreas||{};
  const setArea=(id,key)=>{const el=$(id);if(el){const score=Number(areas[key]?.score||0);el.textContent=score?Math.round(score/5*100)+'%':'—'}};
