@@ -1253,8 +1253,8 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 
 
 
-/* Three real growth directions and concrete goal steps. */
-#app .progress-rings{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Four real growth directions and concrete goal steps. */
+#app .progress-rings{grid-template-columns:repeat(4,minmax(0,1fr))}
 #app .ring-item{min-width:0}
 #app .ring-item b{font-size:12px}
 #app .ring-item small{font-size:10px;line-height:1.35;max-width:110px}
@@ -1325,8 +1325,9 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
   <div class="storybook-lower">
    <div class="lower-card progress-card"><h2>↗ Твой прогресс</h2><div class="progress-rings">
     <div class="ring-item" data-direction="body"><div class="ring ring-green">🏃</div><b>Тело</b><small id="homeBody">—</small></div>
-    <div class="ring-item" data-direction="career_money"><div class="ring ring-purple">💼</div><b>Карьера и деньги</b><small id="homeCareer">—</small></div>
     <div class="ring-item" data-direction="mind"><div class="ring ring-blue">🧠</div><b>Голова</b><small id="homeHead">—</small></div>
+    <div class="ring-item" data-direction="career_money"><div class="ring ring-purple">💼</div><b>Карьера и деньги</b><small id="homeCareer">—</small></div>
+    <div class="ring-item" data-direction="development"><div class="ring ring-orange">🌱</div><b>Развитие</b><small id="homeDevelopment">—</small></div>
    </div></div>
    <div class="lower-card achievements-card"><h2>🏆 Достижения</h2><div class="achievement-icons"><span>🥇</span><span>📚</span><span>⭐</span><span class="locked">🔒</span></div><small>Твои маленькие победы складываются в большие.</small></div>
    <div class="lower-card goals-card"><h2>🎯 Твои цели <button data-go="goals" type="button">Все →</button></h2><div id="homeGoals"><p>Твои активные цели появятся здесь.</p></div></div>
@@ -1338,7 +1339,7 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 <section class="view" id="view-actions"><div class="actions-page"><div class="actions-heading"><div class="welcome-kicker">ОДИН ШАГ ЗА РАЗ</div><h1>Что ты уже сделал сегодня?</h1></div><button class="daily-primary action-create" data-go="new-action" type="button"><span class="daily-primary-icon">＋</span><span><b>Нажми, чтобы добавить новое действие</b><small>Чтобы повторить действие, нажми на одну из кнопок ниже.</small></span><span class="simple-arrow">→</span></button><div class="panel"><div class="action-tools"><div><h2 style="margin:0">Мои действия</h2></div></div><div class="actions" id="actions"></div></div></div></section>
 <section class="view" id="view-new-action"><div class="panel"><h2>Новое действие</h2><div class="custom"><input class="field" id="customName" maxlength="80" placeholder="Например: сделал зарядку"><label>К какой области относится?</label><select class="field" id="customStat"></select><select class="field" id="customGoal"><option value="">Без привязки к цели</option></select><label>Выбери вариант</label><select class="field" id="actionMode"><option value="record">Записать как выполненное сейчас</option><option value="quick">Сохранить в быстрые действия</option></select><button class="btn" id="createAction" type="button">Продолжить</button><button class="btn secondary" data-go="actions" type="button">Назад</button></div></div></section>
 
-<section class="view" id="view-goals"><div class="panel"><h2>Чего ты хочешь достичь?</h2><div class="custom"><input class="field" id="goalTitle" maxlength="120" placeholder="Какой результат хочешь получить?"><textarea class="field" id="goalDescription" rows="2" maxlength="1000" placeholder="Зачем тебе эта цель? (необязательно)"></textarea><div class="row"><select class="field" id="goalArea"><option value="body">Тело</option><option value="career_money">Карьера и деньги</option><option value="mind">Голова</option></select><input class="field" id="goalDeadline" type="date" aria-label="Срок цели (необязательно)"></div><button class="btn" id="createGoal" type="button">Создать цель</button><p class="muted">После создания добавь к ней конкретные маленькие шаги. Не нужен абстрактный счётчик заранее.</p></div></div><div class="panel section-gap"><h2>Активные цели</h2><div class="goal-grid" id="goalList"></div></div></section>
+<section class="view" id="view-goals"><div class="panel"><h2>Чего ты хочешь достичь?</h2><div class="custom"><input class="field" id="goalTitle" maxlength="120" placeholder="Какой результат хочешь получить?"><textarea class="field" id="goalDescription" rows="2" maxlength="1000" placeholder="Зачем тебе эта цель? (необязательно)"></textarea><div class="row"><select class="field" id="goalArea"><option value="body">Тело</option><option value="career_money">Карьера и деньги</option><option value="mind">Голова</option><option value="development">Развитие</option></select><input class="field" id="goalDeadline" type="date" aria-label="Срок цели (необязательно)"></div><button class="btn" id="createGoal" type="button">Создать цель</button><p class="muted">После создания добавь к ней конкретные маленькие шаги. Не нужен абстрактный счётчик заранее.</p></div></div><div class="panel section-gap"><h2>Активные цели</h2><div class="goal-grid" id="goalList"></div></div></section>
 <section class="view" id="view-progress"><div class="panel"><h2>Реальный прогресс</h2><p class="muted">Динамика твоих действий и целей за последние 7 дней.</p><div class="metric-grid" id="progressMetrics"></div></div></section>
 <section class="view" id="view-history"><div class="panel"><div class="section-gap" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="margin:0">История действий</h2><p class="muted">Все записанные шаги в хронологическом порядке.</p></div></div><div class="feed" id="feed" style="margin-top:10px"></div></div></section>
 <section class="view" id="view-achievements"><div class="panel"><h2>Мои достижения</h2><p class="muted">Здесь появляются реальные награды за выполненные шаги.</p><div class="achievement-grid" id="achievementList"><div class="empty">Загружаем достижения…</div></div></div></section>
@@ -1351,8 +1352,9 @@ body:before{opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#f
 <script>
 const directions=[
  {key:'body',name:'Тело',description:'Здоровье, энергия и движение',ring:'ring-green'},
+ {key:'mind',name:'Голова',description:'Знания, мышление и внутреннее равновесие',ring:'ring-blue'},
  {key:'career_money',name:'Карьера и деньги',description:'Навыки, работа и профессиональный рост',ring:'ring-purple'},
- {key:'mind',name:'Голова',description:'Знания, мышление и внутреннее равновесие',ring:'ring-blue'}
+ {key:'development',name:'Развитие',description:'Личные навыки, дисциплина и новые умения',ring:'ring-orange'}
 ];
 const defaults=directions.map(d=>[d.name,0]);
 const directionName=key=>directions.find(d=>d.key===key)?.name||'Другое направление';
@@ -1430,7 +1432,7 @@ function render(){
  if($('homeLevel'))$('homeLevel').textContent=li.level;
  if($('homeXp'))$('homeXp').textContent=xp+' XP';
  if($('homeXpBar'))$('homeXpBar').style.width=(li.within/li.needed*100)+'%';
- const ringIds={body:'homeBody',career_money:'homeCareer',mind:'homeHead'};
+ const ringIds={body:'homeBody',mind:'homeHead',career_money:'homeCareer',development:'homeDevelopment'};
  document.querySelectorAll('#view-home .ring-item[data-direction]').forEach(el=>{
   const key=el.dataset.direction,d=rows.find(x=>x.key===key)||{},pct=d.totalSteps?Math.round(d.completedSteps/d.totalSteps*100):0;
   const ring=el.querySelector('.ring');if(ring)ring.style.setProperty('--score',pct+'%');
