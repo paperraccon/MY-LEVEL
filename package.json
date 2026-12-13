@@ -1,1 +1,12 @@
-{"name":"my-level","version":"1.0.0","private":true,"scripts":{"start":"node server.js"}}
+{
+  "name": "my-level",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "pg": "^8.13.1"
+  }
+}
