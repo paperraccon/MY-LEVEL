@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-label="Уютная мультяшная комната с героем и котом">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#9fc5ed"/><stop offset=".62" stop-color="#e7c9df"/><stop offset="1" stop-color="#f2c6a9"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d89c7e"/><stop offset="1" stop-color="#9e675e"/></linearGradient>
+ <linearGradient id="window" x2="0" y2="1"><stop stop-color="#6eb5e8"/><stop offset=".55" stop-color="#f5d6cb"/><stop offset="1" stop-color="#ffe4a8"/></linearGradient>
+ <linearGradient id="hood" x2="0" y2="1"><stop stop-color="#9c7ce5"/><stop offset="1" stop-color="#5a55a7"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffdfc5"/><stop offset="1" stop-color="#e9a98e"/></linearGradient>
+ <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ffbe72"/><stop offset="1" stop-color="#d97d4c"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="1200" height="820" fill="url(#wall)"/>
+<!-- arched window -->
+<path d="M715 40h365a35 35 0 0 1 35 35v390H680V75a35 35 0 0 1 35-35Z" fill="#fff1df" opacity=".92"/>
+<path d="M730 68h335a25 25 0 0 1 25 25v345H705V93a25 25 0 0 1 25-25Z" fill="url(#window)"/>
+<circle cx="1000" cy="145" r="52" fill="#fff0b0" opacity=".8"/>
+<path d="M705 310q95-65 175 0t175-5v128H705Z" fill="#a3c4d7" opacity=".65"/>
+<path d="M705 365q100-55 190 5t160-4v73H705Z" fill="#88a8bb" opacity=".7"/>
+<path d="M880 68v370M705 252h385" stroke="#fff1df" stroke-width="18"/>
+<!-- wall shelves -->
+<path d="M55 230h450l-12 20H65Z" fill="#a96e5d"/><path d="M80 250v160" stroke="#b37c68" stroke-width="8"/>
+<rect x="95" y="175" width="72" height="54" rx="8" fill="#f3bd61"/><rect x="178" y="190" width="58" height="39" rx="7" fill="#8e9dd7"/><rect x="250" y="160" width="84" height="69" rx="8" fill="#f2e7d4"/>
+<path d="M370 225v-75q0-30 30-30t30 30v75" fill="#d78c75"/><circle cx="400" cy="135" r="20" fill="#f5d9a9"/>
+<!-- hanging lights -->
+<path d="M570 0v92" stroke="#766a9b" stroke-width="4"/><path d="M540 92q30-42 60 0l-30 40Z" fill="#ffe2a1"/><circle cx="570" cy="93" r="7" fill="#fff6d8"/>
+<!-- rug -->
+<ellipse cx="575" cy="735" rx="410" ry="68" fill="#65558d" opacity=".23" filter="url(#soft)"/>
+<ellipse cx="570" cy="710" rx="390" ry="72" fill="#e9b5b4"/><ellipse cx="570" cy="710" rx="335" ry="50" fill="#f4d4c6"/>
+<!-- floor -->
+<path d="M0 620q330-55 640 0t560 0v200H0Z" fill="url(#floor)"/>
+<path d="M0 650q320-42 620 0t580 0" fill="none" stroke="#e8b99a" stroke-width="9" opacity=".55"/>
+<!-- plant -->
+<g transform="translate(1030 420)"><path d="M0 145q-18-90-4-160" stroke="#6b9b70" stroke-width="12" fill="none"/><path d="M-3 40q-90-62-90-5 24 42 90 5M0 3q60-95 87-48 4 52-87 48M-5 92q-85-35-87 9 39 38 87-9" fill="#6ca87b"/><path d="M-58 136h120l-13 105h-94Z" fill="#e8a47f"/><path d="M-55 148h115" stroke="#f8d3b6" stroke-width="8"/></g>
+<!-- desk -->
+<path d="M35 500h350v24H35Z" fill="#a96f60"/><path d="M65 524v170M350 524v170" stroke="#9a6659" stroke-width="18"/>
+<rect x="78" y="430" width="110" height="68" rx="8" fill="#f5e9d8"/><path d="M92 450h80M92 468h63" stroke="#a9a0bb" stroke-width="6" stroke-linecap="round"/>
+<path d="M225 500v-65q35-40 70 0v65Z" fill="#6d8ebc"/><path d="M235 438q25-30 50 0" fill="none" stroke="#d7e8f7" stroke-width="6"/>
+<!-- hero shadow -->
+<ellipse cx="580" cy="700" rx="165" ry="34" fill="#523e61" opacity=".25" filter="url(#shadow)"/>
+<!-- hero body hoodie -->
+<path d="M430 710q-18-210 62-278 45-36 104-34 74 2 110 62 45 80 38 250Z" fill="url(#hood)"/>
+<path d="M478 470q20-92 112-93 90 4 115 97-48 54-113 54-65 0-114-58Z" fill="#7566c1"/>
+<path d="M510 450q18-53 77-53 62 0 83 54" fill="none" stroke="#c6b7ff" stroke-width="10" opacity=".55"/>
+<!-- face -->
+<ellipse cx="588" cy="355" rx="112" ry="129" fill="url(#skin)"/>
+<path d="M480 335q-14-142 111-152 117 4 115 154-26-52-63-72-73 35-163 8Z" fill="#59445a"/>
+<path d="M480 319q-2-104 75-132-24 45-5 70-35 15-70 62Z" fill="#705064"/>
+<path d="M670 312q36-73-9-112 60 25 53 107Z" fill="#59445a"/>
+<!-- crown -->
+<path d="M515 218l-12-53 42 28 37-54 32 54 47-28-10 55Z" fill="#ffce59" stroke="#d99738" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="545" cy="183" r="8" fill="#fff1b1"/><circle cx="614" cy="181" r="8" fill="#fff1b1"/>
+<!-- eyes -->
+<ellipse cx="548" cy="357" rx="10" ry="15" fill="#4a4052"/><ellipse cx="628" cy="357" rx="10" ry="15" fill="#4a4052"/>
+<circle cx="551" cy="352" r="4" fill="#fff"/><circle cx="631" cy="352" r="4" fill="#fff"/>
+<path d="M574 401q17 17 34-1" fill="none" stroke="#b65f65" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="520" cy="391" rx="22" ry="12" fill="#ef9991" opacity=".55"/><ellipse cx="655" cy="391" rx="22" ry="12" fill="#ef9991" opacity=".55"/>
+<!-- hoodie details -->
+<path d="M585 485v195" stroke="#c4b8ff" stroke-width="8" opacity=".55"/><path d="M520 565q68 35 137 0" fill="none" stroke="#c4b8ff" stroke-width="7" opacity=".5"/>
+<circle cx="585" cy="558" r="10" fill="#ffce59"/><path d="M515 710l-10 45M650 710l13 45" stroke="#473d76" stroke-width="32" stroke-linecap="round"/>
+<!-- friendly cat -->
+<g transform="translate(210 600)">
+ <ellipse cx="20" cy="105" rx="105" ry="24" fill="#60495b" opacity=".2" filter="url(#soft)"/>
+ <path d="M-55 65q-18-74 25-91 45-15 80 0 44 24 29 91-25 46-80 46-44 0-54-46Z" fill="url(#fur)"/>
+ <path d="M-57 8l-8-73q0-12 14-4l47 44M40-24l39-52q14-9 13 8l-4 69" fill="#eaa064"/>
+ <path d="M-47-6l-4-44 29 29M53-23l24-33-2 48" fill="#f4c3a0"/>
+ <ellipse cx="2" cy="38" rx="63" ry="56" fill="url(#fur)"/>
+ <ellipse cx="-21" cy="30" rx="7" ry="10" fill="#4a3a43"/><ellipse cx="26" cy="30" rx="7" ry="10" fill="#4a3a43"/>
+ <path d="M-3 49q8 9 16 0" fill="none" stroke="#8f4e4b" stroke-width="5" stroke-linecap="round"/>
+ <path d="M-2 43l6 0" stroke="#874e4a" stroke-width="7" stroke-linecap="round"/>
+ <path d="M-53 83q-43 25-51-13 0-25 26-21" fill="none" stroke="#d77d4e" stroke-width="18" stroke-linecap="round"/>
+ <path d="M-32 99l-5 19M39 99l6 19" stroke="#bd704e" stroke-width="19" stroke-linecap="round"/>
+</g>
+<!-- floating cozy details -->
+<g fill="#fff4d5" opacity=".8"><circle cx="440" cy="275" r="8"/><circle cx="760" cy="530" r="6"/><path d="M340 340l7 16 16 7-16 7-7 16-7-16-16-7 16-7Z"/></g>
+</svg>
