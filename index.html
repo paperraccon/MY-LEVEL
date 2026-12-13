@@ -60,6 +60,90 @@ a{color:#e7bd6e}
 @media(max-width:520px){.top{padding:14px}.title{font-size:25px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.hero{grid-template-columns:1fr;gap:14px}.hero .level{font-size:54px}}
 
 body.auth-checking #auth,body.auth-checking #app{visibility:hidden}
+
+/* MY-LEVEL — full account-dashboard redesign inspired by the supplied Samp-RP profile */
+:root{color-scheme:dark;--bg:#0b1530;--panel:#0d1422;--panel2:#101b2c;--text:#f1f5fc;--muted:#9aa8bd;--line:#1d2b42;--blue:#36b8f3;--blue2:#557cff;--gold:#e7c56e;--green:#57d6a0;--red:#f0788b}
+html{background:var(--bg);scroll-behavior:smooth}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1a2c54 0,transparent 42%),radial-gradient(circle at 8% 70%,#102347 0,transparent 34%),linear-gradient(145deg,#0b1530,#0a1020 72%,#0b1428);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:0}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#dceaff 99%,transparent),radial-gradient(2px 2px at 72% 36%,#dceaff 99%,transparent),radial-gradient(3px 3px at 43% 82%,#dceaff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 72%,#dceaff 99%,transparent);background-size:370px 290px}
+.wrap{max-width:1440px;padding:24px 30px 64px;position:relative;z-index:1}
+.top{min-height:76px;padding:14px 22px;margin:0 0 24px;background:#0d1422eF;border:1px solid #1d2b42;border-radius:20px;box-shadow:0 14px 40px #02081780;backdrop-filter:blur(16px)}
+.top>div:first-child{gap:15px!important}
+.title{font-size:25px;letter-spacing:.035em;text-transform:none;color:#f5f8ff;text-shadow:none}
+.eyebrow{font-size:10px;letter-spacing:.16em;color:#7e9bc0;font-weight:800}
+#accountName{font-size:12px}
+.avatar{border:2px solid #39bdf5;background:#14243a;color:#d9f4ff;box-shadow:0 0 0 4px #35bafa20,0 0 22px #35bafa36}
+.avatar.large{width:112px;height:112px}
+.btn{background:linear-gradient(115deg,#3974ff,#2daeea);border:1px solid #6bbdff;color:#fff;border-radius:12px;text-transform:none;letter-spacing:0;font-weight:750;padding:11px 17px;box-shadow:0 5px 18px #236ad83b}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.secondary{background:#121e32;border:1px solid #273c5c;color:#cbd8ec;box-shadow:none}
+.btn.negative{background:#5b263a;border-color:#82435a;color:#ffdce4}
+.layout{grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{position:sticky;top:18px;display:grid;gap:7px;padding:14px;background:linear-gradient(180deg,#0d1524f5,#0b1220f5);border:1px solid #1e2d45;border-radius:22px;box-shadow:0 18px 48px #02081780}
+.sidebar:before{content:"ТВОЙ ПРОФИЛЬ";display:block;padding:8px 12px 12px;color:#6f88aa;font-size:10px;font-weight:900;letter-spacing:.17em}
+.navbtn{border:1px solid transparent;border-radius:12px;padding:13px 14px;color:#9eacc2;font-size:13px;font-weight:700;letter-spacing:0;transition:.18s}
+.navbtn.active,.navbtn:hover{background:linear-gradient(100deg,#172b48,#122139);border-color:#28496d;color:#fff;box-shadow:inset 3px 0 #38b9f4}
+.nav-more{border-top:1px solid #1c2a40;margin-top:8px;padding-top:8px}
+.nav-more summary{padding:11px 12px;color:#8da7c9;font-size:12px}
+.nav-more summary:after{content:"⌄"}
+.content{min-width:0}
+.view.active{animation:pageIn .2s ease-out}
+@keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+.grid{grid-template-columns:minmax(280px,.82fr) minmax(0,1.35fr);gap:16px;align-items:stretch}
+.panel{padding:22px;background:linear-gradient(145deg,#101a2bfa,#0c1422fa);border:1px solid #1e2d45;border-radius:22px;box-shadow:0 14px 42px #02081775;position:relative;overflow:hidden}
+.panel h2{margin-bottom:15px;color:#eaf2ff;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.panel h3{color:#eaf2ff}
+.hero{grid-column:auto;min-height:unset;padding:25px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:18px;background:linear-gradient(155deg,#111d30,#0c1422);border:1px solid #263d5b;box-shadow:0 15px 40px #02081780}
+.hero:after{content:"";position:absolute;left:20px;right:20px;top:0;bottom:auto;width:auto;height:3px;background:linear-gradient(90deg,#35c2f7,#647dff,transparent)}
+.hero .levelrow{align-items:center;gap:14px}
+.hero .level{font-size:66px;color:#f0f5ff;text-shadow:0 0 28px #4ba9ff35}
+.hero h2{font-size:14px;letter-spacing:.1em;margin:0}
+.hero .eyebrow{color:#7ea4d4}
+.hero .muted{color:#9eacc2}
+.hero .bar{margin:8px 0}
+.xp{color:#7f91ad;font-size:12px}
+.bar,.statbar,.goal-progress{height:8px;background:#1a2940;border-radius:20px;overflow:hidden;border:0}
+.fill{background:linear-gradient(90deg,#377cff,#35c5f2);box-shadow:0 0 14px #36b9f466;border-radius:20px}
+.hero>div:nth-child(2){padding:15px;background:#0c1728;border:1px solid #1c304c;border-radius:16px}
+.hero>div:nth-child(2)>div[style*="font-size:25px"]{font-size:20px!important;color:#f0f5ff}
+#goalTeaser{margin-top:8px}
+#view-home>.grid>.panel:not(.hero){display:flex;flex-direction:column;justify-content:center;gap:10px}
+#view-home>.grid>.panel:not(.hero) p{max-width:650px;line-height:1.7}
+#view-home .row{flex-wrap:wrap}
+#view-home .row>*{min-width:130px}
+.life-grid,.goal-grid,.metric-grid{gap:14px}
+.life-card,.goal-card,.metric{padding:17px;background:linear-gradient(145deg,#121f33,#0e1929);border:1px solid #20344f;border-radius:17px}
+.life-card p,.goal-card p{color:#91a2bb;line-height:1.55}
+.metric strong{font-size:28px;color:#f1f6ff}
+.metric span{color:#8fa2bd}
+.goal-progress i{background:linear-gradient(90deg,#377cff,#35c5f2);border-radius:20px}
+.actions{gap:12px}
+.action{min-height:86px;padding:15px;background:linear-gradient(145deg,#14243a,#101a2a);border:1px solid #233b5a;border-radius:16px;color:#edf5ff;transition:.18s}
+.action:hover{transform:translateY(-2px);border-color:#39b9f1;background:#172b45}
+.action b{font-size:14px}
+.action small{color:#91a6c2}
+.remove-action{border-radius:14px;background:#18243a;border-color:#2b405e;color:#f09aaa}
+.field,select.field,textarea.field{background:#0a1322;border:1px solid #263b58;border-radius:12px;color:#edf4ff;padding:12px}
+.field:focus{outline:2px solid #35b8ef55;border-color:#38baf2}
+label{color:#a7b6cc}
+.entry{padding:13px 0;border-color:#1d2d44}
+.entry strong{color:#e9f2ff}
+.entry small{color:#8ea0ba}
+.rank{border-color:#1e3049}
+.rankuser{gap:12px}
+.foot,.muted{color:#91a2bb}
+.pill{background:#101d31;border-color:#263b58;color:#9eb0ca}
+.toast{background:#132945;border:1px solid #37618d;color:#f0f7ff;border-radius:14px;box-shadow:0 10px 35px #0008}
+.auth .panel{max-width:480px;margin:7vh auto 0;padding:34px;background:linear-gradient(145deg,#101d31,#0b1423);border:1px solid #2a4262;border-radius:24px}
+.auth h1{font-size:34px;letter-spacing:.04em;color:#f3f7ff}
+.auth .eyebrow{color:#48b9ee}
+.authlink{color:#55c2f1}
+a{color:#65c8f4}
+.section-gap{margin-top:18px}
+@media(min-width:1050px){#view-home .grid{grid-template-columns:minmax(290px,.78fr) minmax(0,1.35fr)}}
+@media(max-width:850px){.wrap{padding:14px 12px 40px}.layout{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px}.sidebar:before{grid-column:1/-1}.navbtn{text-align:center;padding:11px 7px;font-size:12px}.nav-more{grid-column:1/-1}.grid{grid-template-columns:1fr}.hero{grid-column:auto;min-height:unset}.top{flex-wrap:wrap}.top>div:last-child{flex-wrap:wrap}}
+@media(max-width:520px){.top{padding:13px;border-radius:16px}.title{font-size:22px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px}.sidebar:before,.nav-more{grid-column:1/-1}.panel{padding:17px;border-radius:17px}.hero{padding:20px}.hero .level{font-size:56px}.actions{grid-template-columns:1fr}.life-grid,.goal-grid,.metric-grid{grid-template-columns:1fr}.row{flex-direction:column}.row>*{width:100%}}
+
 </style></head>
 <body class="auth-checking">
 <main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
