@@ -115,16 +115,21 @@ test("storybook illustration is present, referenced, and served as SVG", () => {
 
 test("prototype-aligned navigation keeps every real app section reachable", () => {
   const html = read("index.html");
-  const expected = ["home", "profile", "goals", "progress", "achievements", "history", "manager", "help"];
+  const expected = ["home", "profile", "goals", "progress", "achievements", "history", "manager"];
 
   for (const view of expected) {
     assert.match(html, new RegExp('data-view="' + view + '"'), "Missing navigation item: " + view);
     assert.match(html, new RegExp('id="view-' + view + '"'), "Missing app section: " + view);
   }
 
-  assert.ok(html.includes('help:"/help"'));
+  assert.ok(!html.includes('help:"/help"'));
   assert.match(html, /sidebar-brand/);
   assert.match(html, /data-go="profile"/);
   assert.match(html, /data-go="achievements"/);
   assert.ok(html.includes("prime-visual-foundation.css?v=2"));
+  assert.match(html, /lessonQuestions/);
+  assert.match(html, /lessonModal/);
+  assert.doesNotMatch(html, /view-help/);
+  assert.doesNotMatch(html, /musicToggle/);
+  assert.doesNotMatch(html, /data-member-vip/);
 });
