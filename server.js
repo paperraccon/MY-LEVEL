@@ -1,6 +1,8 @@
 "use strict";
 const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
 const {Pool}=require("pg"),bcrypt=require("bcryptjs");
+const {createAssistantService}=require("./assistant");
+const assistant=createAssistantService();
 const PORT=Number(process.env.PORT||8080);
 if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL is required");
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==="false"?false:{rejectUnauthorized:false},max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:10000});
@@ -61,6 +63,7 @@ async function handle(req,res){
  if(route==="/api/login"&&req.method==="POST"){const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.password==="string"?b.password:"",r=await pool.query("SELECT id,email,password_hash,display_name,role,avatar_data FROM users WHERE email=$1 AND active=true",[email]),u=r.rows[0];if(!u||!(await bcrypt.compare(pw,u.password_hash)))return send(res,401,{error:"Неверная почта или пароль."});delete u.password_hash;await session(u,res);return send(res,200,{user:u})}
  if(route==="/api/logout"&&req.method==="POST"){const s=cookies(req).my_level_session;if(s)await pool.query("DELETE FROM sessions WHERE token_hash=$1",[hash(s)]);res.setHeader("Set-Cookie",COOKIE+"=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");return send(res,200,{ok:true})}
  if(route==="/api/me"&&req.method==="GET"){const u=await me(req);return u?send(res,200,{user:u}):send(res,401,{error:"Не выполнен вход."})}
+ if(route==="/api/assistant/ask"&&req.method==="POST"){const u=await needUser(req,res);if(!u)return;const b=await body(req);const [site,goals,progress]=await Promise.all([dashboard(u),pool.query("SELECT direction,title,target_value::float8 AS target_value,unit,current_value::float8 AS current_value FROM user_goals WHERE user_id=$1",[u.id]),pool.query("SELECT direction,value::float8 AS value,recorded_at FROM goal_progress_history WHERE user_id=$1 ORDER BY recorded_at DESC,id DESC LIMIT 10",[u.id])]);const result=await assistant.ask({user:u,message:b.message,context:{dashboard:site,goals:goals.rows,recentGoalProgress:progress.rows}});return send(res,result.status,result.body)}
  if(route==="/api/invites"&&req.method==="POST"){const u=await needUser(req,res);if(!u)return;if(u.role!=="owner")return send(res,403,{error:"Только владелец может приглашать участников."});const code=crypto.randomBytes(16).toString("hex").toUpperCase();await pool.query("INSERT INTO invites(code_hash,created_by,expires_at) VALUES($1,$2,now()+interval '24 hours')",[hash(code),u.id]);return send(res,201,{code,expiresInHours:24})}
  if(route==="/api/members"&&req.method==="GET"){const u=await needUser(req,res);if(!u)return;const r=await pool.query("SELECT id,display_name,role,created_at FROM users WHERE active=true ORDER BY display_name ASC");return send(res,200,{members:r.rows})}
 
