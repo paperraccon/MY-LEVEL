@@ -7,7 +7,8 @@
     "check": "node --test tests/static.test.js",
     "test": "node --test tests/*.test.js",
     "test:static": "npm run check",
-    "test:integration": "node --test tests/integration.test.js"
+    "test:integration": "node --test tests/integration.test.js",
+    "test:production": "node --test tests/production-smoke.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
