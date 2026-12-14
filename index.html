@@ -360,13 +360,13 @@ body{background:radial-gradient(ellipse at 15% 0%,#fff 0,transparent 36%),radial
 </form><button class="authlink" id="switchAuth" type="button">Есть приглашение? Создать аккаунт</button></div></main>
 <main id="app" class="wrap hidden">
 <header class="top">
- <div class="top-brand"><div class="brand-crown">♛</div><div class="brand-copy"><div class="eyebrow">ТВОЯ ЛИЧНАЯ RPG</div><div class="title">МОЙ ПРАЙМ</div></div></div>
- <div class="top-player"><span id="headerAvatar" class="avatar">?</span><span class="player-name"><b id="accountName">Игрок</b><small>Твой личный путь</small></span></div>
- <div class="top-level"><span class="level-star">★ <b id="level">1</b></span><div class="xp-track"><div class="xp-fill" id="xpbar"></div></div><small><b id="xp">0</b> XP</small></div>
- <div class="top-gems"><span>💎</span><b>Мой Прайм</b></div>
+ <button class="top-player" data-go="profile" type="button" aria-label="Открыть профиль"><span id="headerAvatar" class="avatar">?</span><span class="player-name"><b id="accountName">Игрок</b><small>Твой личный путь</small></span><span class="player-chevron" aria-hidden="true">⌄</span></button>
+ <div class="top-level" aria-label="Уровень и опыт"><span class="level-star">★ <b id="level">1</b></span><div class="xp-track"><div class="xp-fill" id="xpbar"></div></div><small><b id="xp">0</b> XP</small></div>
+ <button class="top-gems" data-go="achievements" type="button" aria-label="Открыть достижения"><span>💎</span><b>Награды</b></button>
  <div class="top-music"><span class="music-note">♫</span><div class="music-info"><small>МУЗЫКА ДЛЯ ФОКУСА</small><strong id="musicTrackTitle">Вперёд · Новый уровень</strong></div><div class="music-controls"><button class="music-control" id="musicToggle" type="button">▶</button><button class="music-control" id="musicNext" type="button">⏭</button><button class="music-control music-shuffle active" id="musicShuffle" type="button" aria-pressed="true">⤨</button></div><label class="music-volume" for="musicVolume"><span>Громкость</span><input id="musicVolume" type="range" min="0" max="100" value="55"></label><progress id="musicProgress" value="0" max="100"></progress><span id="musicTime" class="music-time">0:00 / 0:00</span></div>
 </header>
 <div class="layout"><aside class="storybook-sidebar" aria-label="Главная навигация">
+ <div class="sidebar-brand"><div class="brand-crown" aria-hidden="true">♛</div><div class="brand-copy"><div class="eyebrow">ТВОЯ ЛИЧНАЯ RPG</div><div class="title">МОЙ ПРАЙМ</div></div></div>
  <div class="sidebar-menu" id="sidebarNav">
   <button class="navbtn active" data-view="home" type="button" aria-current="page"><span>⌂</span>Действовать</button>
   <button class="navbtn" data-view="profile" type="button"><span>♙</span>Профиль</button>
