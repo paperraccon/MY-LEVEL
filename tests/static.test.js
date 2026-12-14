@@ -37,6 +37,20 @@ test("main app and authentication entry points remain available", () => {
   assert.doesNotMatch(html, /id=["']recovery["']/);
 });
 
+test("saved sessions are restored after reload using the same-origin cookie", () => {
+  const html = read("index.html");
+  assert.match(html, /credentials:\s*['"]same-origin['"]/);
+  assert.match(html, /api\(['"]\/api\/me['"]\)/);
+  assert.match(html, /await enter\(r\.user,false\)/);
+});
+
+test("the service worker never intercepts API requests", () => {
+  const worker = read("sw.js");
+  assert.match(worker, /url\.pathname\.startsWith\(['"]\/api\/['"]\)/);
+  assert.match(worker, /request\.mode===['"]navigate['"]/);
+  assert.match(worker, /new Response\(FALLBACK/);
+});
+
 test("key API routes and access controls remain present", () => {
   const server = read("server.js");
   for (const route of [
@@ -61,7 +75,7 @@ test("key API routes and access controls remain present", () => {
   assert.match(server, /bcrypt\.compare/);
   assert.match(server, /HttpOnly; Secure; SameSite=Lax/);
   assert.match(server, /token_hash/);
-  assert.match(server, /u\.role!=="owner"/);
+  assert.match(server, /u\.role!==["']owner["']/);
   assert.match(server, /WHERE user_id=\$1/);
 });
 
@@ -70,7 +84,7 @@ test("offline page stays separate from the normal app", () => {
   const worker = read("sw.js");
   assert.doesNotMatch(html, /recovery-screen|recovery-mode|id=["']recovery["']/);
   assert.match(worker, /const FALLBACK=/);
-  assert.match(worker, /request\.mode==='navigate'/);
+  assert.match(worker, /request\.mode===['"]navigate['"]/);
   assert.match(worker, /new Response\(FALLBACK/);
 });
 
