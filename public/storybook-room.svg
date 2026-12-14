@@ -1,4 +1,4 @@
-<svg id="roomIllustration" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" id="roomIllustration" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="wallLeft" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#c9a286" />
