@@ -94,6 +94,8 @@ async function handle(req,res) {
  if(route==="/health"){await pool.query("SELECT 1");return send(res,200,{ok:true});}
  if(route==="/sw.js"){fs.readFile(path.join(__dirname,"sw.js"),(err,data)=>{if(err){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});return res.end("Not found")}res.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});res.end(data)});return;}
  if(route.startsWith("/api/")&&!originOK(req))return send(res,403,{error:"Недопустимый источник запроса."});
+ if(route==="/api/client-diagnostic"&&req.method==="POST"){const b=await body(req);console.error("CLIENT_DIAGNOSTIC",JSON.stringify({type:clean(b.type,30),message:clean(b.message,300),source:clean(b.source,120),line:Number.isFinite(Number(b.line))?Number(b.line):0}));res.writeHead(204,{"Cache-Control":"no-store"});res.end();return;}
+
  if(route==="/api/setup-status"&&req.method==="GET"){const r=await pool.query("SELECT EXISTS(SELECT 1 FROM users) AS has_users");return send(res,200,{needsSetup:!r.rows[0].has_users})}
  if(route==="/api/setup"&&req.method==="POST"){
   if(!(await limited(req,res,"setup")))return;const b=await body(req),code=clean(b.code,200),email=clean(b.email,254).toLowerCase(),name=clean(b.displayName,40),pw=typeof b.password==="string"?b.password:"";

@@ -359,6 +359,12 @@ radial-gradient(ellipse 190px 60px at 5% 110%,#a5e28c 0 70%,transparent 72%)}.he
 
 </div></div><nav class="primary-nav" aria-label="Главное меню"><button class="primary-tab" data-view="home" type="button"><span>⌂</span>Главная</button><button class="primary-tab primary-tab-main" data-view="actions" type="button"><span>✦</span>Действовать</button><button class="primary-tab" data-view="progress" type="button"><span>↗</span>Прогресс</button></nav></main><div class="toast" id="toast"></div>
 <script>
+(()=>{const report=(type,message,source,line)=>{try{fetch('/api/client-diagnostic',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,message:String(message||'').slice(0,300),source:String(source||'').split('/').pop().slice(0,120),line:Number(line)||0})}).catch(()=>{})}catch{}};
+window.addEventListener('error',event=>report('error',event.message,event.filename,event.lineno));
+window.addEventListener('unhandledrejection',event=>report('rejection',event.reason?.message||event.reason,'',0));
+})();
+</script>
+<script>
 const directions=[
  {key:'body',name:'Тело',description:'Здоровье, энергия и движение',ring:'ring-green'},
  {key:'mind',name:'Голова',description:'Знания, мышление и внутреннее равновесие',ring:'ring-blue'},
