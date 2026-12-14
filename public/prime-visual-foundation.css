@@ -237,3 +237,54 @@ body{
   #app .top-gems{padding:7px 10px;font-size:12px}
   #app .top-gems span{font-size:19px}
 }
+
+
+/* Screenshot-aligned desktop shell: navigation rail beside the content header. */
+@media (min-width:761px){
+  #app.wrap{
+    display:grid;
+    grid-template-columns:196px minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    gap:12px 14px;
+    align-items:start;
+  }
+  #app>.top{
+    grid-column:2;
+    grid-row:1;
+    min-width:0;
+    margin:0;
+    grid-template-columns:minmax(150px,.9fr) minmax(190px,1.1fr) auto minmax(250px,1.45fr);
+  }
+  #app>.layout{display:contents}
+  #app .storybook-sidebar{
+    grid-column:1;
+    grid-row:1 / span 2;
+    position:sticky;
+    top:14px;
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    min-height:calc(100vh - 28px);
+    height:calc(100vh - 28px);
+  }
+  #app .content{
+    grid-column:2;
+    grid-row:2;
+    min-width:0;
+    width:100%;
+  }
+}
+@media (min-width:761px) and (max-width:1180px){
+  #app.wrap{grid-template-columns:180px minmax(0,1fr);gap:10px}
+  #app>.top{grid-template-columns:minmax(130px,1fr) minmax(150px,1fr) auto}
+  #app>.top .top-music{grid-column:1/-1}
+  #app .storybook-hero{grid-template-columns:minmax(0,1fr) minmax(230px,1fr)}
+  #app .hero-side{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  #app.wrap{display:block}
+  #app>.top{margin:0 0 10px}
+  #app>.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  #app .storybook-sidebar{grid-column:auto;grid-row:auto;height:auto}
+  #app .content{grid-column:auto;grid-row:auto}
+}
