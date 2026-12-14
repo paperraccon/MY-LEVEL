@@ -30,12 +30,15 @@ Weekly review data source:
 
 ## API boundary
 
-Planned authenticated server endpoint:
+Implemented on `feat/prime-sync-foundation` (read-only prototype):
 - `POST /api/assistant/ask`
-- Input: a bounded user message.
-- Server context: current user's website dashboard, goals and recent progress; only the minimum relevant Notion journal/weekly-review records.
-- Output: assistant answer plus a clear indication of whether Notion context was available.
-- Fail closed: if either integration is not configured, return a clear unavailable status; never silently pretend synchronization succeeded.
+- Requires an authenticated owner account; member accounts are denied so private Notion context cannot leak across website users.
+- Input is limited to 4,000 characters.
+- Server context: the owner's dashboard, goals and recent goal progress; up to five recent daily and weekly Notion records, with an explicit property allowlist.
+- The server calls Notion Data Sources Query (`/v1/data_sources/{id}/query`, Notion API version `2026-03-11`) and OpenAI Responses (`/v1/responses`).
+- API keys remain server-side. The browser receives neither secret.
+- Output includes the assistant answer and `syncMode: read-only`. This prototype reads context only; it does not write to Notion.
+- Fail closed: if configuration is missing or a provider fails, return an explicit error; never pretend synchronization succeeded.
 
 Planned sync operations:
 - Read the current user's relevant Notion daily and weekly records.
@@ -46,6 +49,7 @@ Planned sync operations:
 ## Required server-only Railway variables
 
 - `OPENAI_API_KEY`
+- `OPENAI_MODEL` (chosen from models enabled for the API account)
 - `NOTION_API_KEY`
 - `NOTION_DAILY_DATA_SOURCE_ID`
 - `NOTION_WEEKLY_DATA_SOURCE_ID`
@@ -62,6 +66,6 @@ Secrets must be added through Railway's protected variable interface. Never comm
 
 ## Current blockers
 
-- OpenAI and Notion server credentials are not confirmed as configured in Railway.
+- OpenAI and Notion server credentials are not configured in the Railway test service. The endpoint currently returns a clear 503 until configured.
 - The existing Notion journal schema has no exact fields for the website's three daily check-ins and goal progress. Do not guess or overload unrelated fields.
 - Production backup was intentionally skipped by the user; production changes therefore remain on hold.
