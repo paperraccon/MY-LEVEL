@@ -408,6 +408,48 @@ h3{font-size:16px;font-weight:950;color:#263238}
  .panel{padding:17px}
  .title{font-size:25px}
 }
+
+/* Duolingo-inspired learning map */
+.learning-world{margin:22px 0 18px;padding:24px;border:2px solid #e5edef;border-radius:24px;background:#fff;box-shadow:0 5px 0 #e5edef}
+.learning-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.learning-heading h2{font-size:25px;font-weight:1000;letter-spacing:-.7px;margin:3px 0 5px}
+.learning-heading p{margin:0;color:#718087;font-size:14px}
+.learning-streak{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 6px;padding:10px 14px;border:2px solid #ffe5a3;border-bottom-width:4px;border-radius:16px;background:#fff8e5;white-space:nowrap}
+.learning-streak span{grid-row:span 2;font-size:25px}.learning-streak b{font-size:19px;color:#d58a00;line-height:1}.learning-streak small{font-size:10px;color:#92764b}
+.learning-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.learning-summary>div{padding:12px;border-radius:14px;background:#f5f8f8;text-align:center}
+.learning-summary strong{display:block;font-size:23px;font-weight:1000;color:#34454b}
+.learning-summary span{font-size:11px;color:#718087;font-weight:750}
+.learning-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}
+.track-card{min-width:0;padding:15px;border:2px solid #e5edef;border-bottom-width:5px;border-radius:19px;background:#fff}
+.track-green{border-color:#d8efca}.track-blue{border-color:#d5eafa}.track-purple{border-color:#e5def8}
+.track-head{display:flex;align-items:center;gap:9px}
+.track-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#eef9e8;font-size:21px}
+.track-blue .track-icon{background:#eaf6ff}.track-purple .track-icon{background:#f2edff}
+.track-name{flex:1;min-width:0}.track-name h3{font-size:15px;margin:0}.track-name small{font-size:10px;color:#718087}.track-head>strong{font-size:12px;color:#718087}
+.track-progress{height:9px;margin:13px 0 14px;border-radius:99px;background:#edf1f2;overflow:hidden}
+.track-progress i{display:block;height:100%;border-radius:99px;background:#58cc02}
+.track-blue .track-progress i{background:#1cb0f6}.track-purple .track-progress i{background:#a27be7}
+.lesson-path{display:grid;gap:9px}
+.lesson-node{position:relative;display:flex;align-items:center;gap:9px;min-height:58px}
+.lesson-connector{position:absolute;left:19px;top:40px;bottom:-13px;width:3px;background:#e7eeee;border-radius:5px}
+.lesson-node:last-child .lesson-connector{display:none}
+.lesson-orb{position:relative;z-index:1;flex:0 0 39px;width:39px;height:39px;border:0;border-radius:50%;background:#58cc02;border-bottom:4px solid #46a302;color:#fff;font-size:15px;font-weight:1000;cursor:pointer}
+.track-blue .lesson-orb{background:#1cb0f6;border-bottom-color:#168ac2}
+.track-purple .lesson-orb{background:#a27be7;border-bottom-color:#815bc4}
+.lesson-node.is-done .lesson-orb{background:#e8f8df;border:2px solid #b9e5a2;border-bottom-width:4px;color:#398b08}
+.lesson-copy{display:grid;gap:2px;min-width:0;flex:1}
+.lesson-copy small{font-size:9px;font-weight:900;letter-spacing:.04em;color:#8a999e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-copy b{font-size:12px;line-height:1.25;color:#34454b;overflow-wrap:anywhere}
+.lesson-copy span{font-size:10px;color:#718087}
+.lesson-xp{font-size:10px;font-weight:950;color:#46a302;white-space:nowrap}
+.lesson-empty{display:flex;align-items:center;gap:10px;min-height:72px;padding:12px;border-radius:14px;background:#f7faf8}
+.lesson-empty>span{font-size:25px}.lesson-empty div{display:grid;gap:3px}.lesson-empty b{font-size:12px}.lesson-empty small{font-size:10px;color:#718087}
+.track-add{width:100%;margin-top:12px;padding:10px;border:2px solid #e5edef;border-bottom-width:4px;border-radius:12px;background:#fff;color:#5a7078;font:inherit;font-size:11px;font-weight:950;cursor:pointer}
+.track-add:hover{background:#f6fbf3;border-color:#b9e5a2;color:#398b08}
+.learning-foot{margin-top:15px;text-align:center;font-size:11px;color:#8a999e}
+@media(max-width:900px){.learning-tracks{grid-template-columns:1fr}.track-card{padding:17px}.lesson-path{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px}.lesson-connector{display:none!important}}
+@media(max-width:520px){.learning-world{padding:16px;margin:14px 0}.learning-heading h2{font-size:21px}.learning-heading p{font-size:12px}.learning-summary{gap:6px}.learning-summary>div{padding:10px 4px}.learning-summary strong{font-size:19px}.learning-summary span{font-size:9px}.lesson-path{grid-template-columns:1fr}.learning-streak{padding:8px 10px}}
 </style>
 <link rel="stylesheet" href="/prime-visual-foundation.css?v=2"></head>
 <body><main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
@@ -429,7 +471,7 @@ h3{font-size:16px;font-weight:950;color:#263238}
 <div class="layout"><aside class="storybook-sidebar" aria-label="Главная навигация">
  <div class="sidebar-brand"><div class="brand-crown" aria-hidden="true">♛</div><div class="brand-copy"><div class="eyebrow">ТВОЯ ЛИЧНАЯ RPG</div><div class="title">МОЙ ПРАЙМ</div></div></div>
  <div class="sidebar-menu" id="sidebarNav">
-  <button class="navbtn active" data-view="home" type="button" aria-current="page"><span>⌂</span>Действовать</button>
+  <button class="navbtn active" data-view="home" type="button" aria-current="page"><span>⌂</span>Уроки</button>
   <button class="navbtn" data-view="profile" type="button"><span>♙</span>Профиль</button>
   <button class="navbtn" data-view="goals" type="button"><span>◎</span>Цели</button>
   <button class="navbtn" data-view="progress" type="button"><span>▥</span>Статистика</button>
@@ -450,6 +492,14 @@ h3{font-size:16px;font-weight:950;color:#263238}
     <div class="mini-stat"><div class="mini-stat-title">🏆 Твой рейтинг</div><strong id="homeRating">—</strong><small>Твоя позиция среди участников</small><button class="mini-stat-link" data-go="participants" type="button">Открыть рейтинг →</button></div>
    </div>
   </div>
+
+  <section class="learning-world" aria-labelledby="learningTitle">
+   <div class="learning-heading"><div><div class="welcome-kicker">ТВОЯ КАРТА ПРИКЛЮЧЕНИЙ</div><h2 id="learningTitle">Путь обучения</h2><p>Выбирай следующий маленький урок. Каждый выполненный шаг двигает тебя вперёд.</p></div><div class="learning-streak"><span>🔥</span><b id="learningStreak">0</b><small>дней серии</small></div></div>
+   <div class="learning-summary"><div><strong id="learningDone">0</strong><span>уроков пройдено</span></div><div><strong id="learningTotal">0</strong><span>всего уроков</span></div><div><strong id="learningPercent">0%</strong><span>путь пройден</span></div></div>
+   <div id="learningTracks" class="learning-tracks"></div>
+   <div class="learning-foot">Не гонись за идеалом. Один небольшой урок сегодня — уже движение.</div>
+  </section>
+
   <div class="storybook-lower">
    <div class="lower-card progress-card"><h2>↗ Твой прогресс</h2><div class="progress-rings">
     <div class="ring-item" data-direction="body"><div class="ring ring-green">🏃</div><b>Тело</b><small id="homeBody">—</small></div>
@@ -544,8 +594,36 @@ function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).
 function setAvatar(el,src,name){if(!el)return;if(src){el.innerHTML='<img class="avatar-image" alt="" src="'+src+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}else el.textContent=initials(name)}
 function updateDailyHome(){if(user){if($('homeName'))$('homeName').textContent=user.display_name||'Твой путь начинается здесь';if($('homeAvatar'))setAvatar($('homeAvatar'),user.avatar_data,user.display_name)}}
 function renderVipStatus(){const el=$('profileVipStatus');if(!el)return;const until=user?.vip_until?new Date(user.vip_until):null;if(!until){el.textContent='VIP пока не выдан';el.className='profile-vip-status';return}if(until>new Date()){el.textContent='✦ VIP активен · до '+until.toLocaleDateString('ru-RU');el.className='profile-vip-status active'}else{el.textContent='VIP истёк · был выдан до '+until.toLocaleDateString('ru-RU');el.className='profile-vip-status expired'}}
+
+function renderLearningPath(){
+ const host=$('learningTracks');if(!host)return;
+ const tracks=[
+  {key:'body',name:'Тело',icon:'💪',tone:'green',hint:'Энергия и движение'},
+  {key:'career_money',name:'Карьера и деньги',icon:'🚀',tone:'blue',hint:'Навыки и самостоятельность'},
+  {key:'mind',name:'Голова',icon:'🧠',tone:'purple',hint:'Знания и мышление'}
+ ];
+ let total=0,done=0;
+ host.innerHTML=tracks.map(track=>{
+  const goals=(data.goals||[]).filter(g=>(g.direction===track.key||(track.key==='mind'&&g.direction==='development'))&&g.status!=='archived');
+  const nodes=goals.flatMap(g=>(g.steps||[]).map(step=>({goal:g,step})));
+  const trackDone=nodes.filter(x=>x.step.completed_at).length;
+  total+=nodes.length;done+=trackDone;
+  const percent=nodes.length?Math.round(trackDone/nodes.length*100):0;
+  const body=nodes.length?'<div class="lesson-path">'+nodes.map((node,i)=>{
+   const completed=!!node.step.completed_at;
+   return '<div class="lesson-node '+(completed?'is-done':'')+'"><span class="lesson-connector" aria-hidden="true"></span><button class="lesson-orb" type="button" data-step-toggle="'+node.step.id+'" data-completed="'+(completed?'true':'false')+'" aria-label="'+(completed?'Повторно открыть':'Отметить урок выполненным')+'">'+(completed?'✓':(i+1))+'</button><div class="lesson-copy"><small>УРОК '+(i+1)+' · '+esc(node.goal.title)+'</small><b>'+esc(node.step.title)+'</b><span>'+(completed?'Пройдено · +8 XP':'Нажми, когда выполнишь')+'</span></div><span class="lesson-xp">'+(completed?'✓':'+8 XP')+'</span></div>';
+  }).join('')+'</div>':'<div class="lesson-empty"><span>'+track.icon+'</span><div><b>Здесь начнётся твой путь</b><small>Создай цель и добавь к ней первый урок.</small></div></div>';
+  return '<article class="track-card track-'+track.tone+'"><div class="track-head"><div class="track-icon">'+track.icon+'</div><div class="track-name"><h3>'+track.name+'</h3><small>'+track.hint+'</small></div><strong>'+trackDone+'/'+nodes.length+'</strong></div><div class="track-progress"><i style="width:'+percent+'%"></i></div>'+body+'<button class="track-add" type="button" data-go="goals">'+(nodes.length?'Открыть программу →':'＋ Создать программу')+'</button></article>';
+ }).join('');
+ if($('learningDone'))$('learningDone').textContent=done;
+ if($('learningTotal'))$('learningTotal').textContent=total;
+ if($('learningPercent'))$('learningPercent').textContent=total?Math.round(done/total*100)+'%':'0%';
+ if($('learningStreak'))$('learningStreak').textContent=Number(analyticsData?.streak||0);
+}
+
 function render(){
  const xp=Number(analyticsData?.xp||0),li=levelInfo(xp),rows=analyticsData?.directions||[];
+ renderLearningPath();
  if($('level'))$('level').textContent=li.level;
  if($('xp'))$('xp').textContent=xp;
  if($('xpbar'))$('xpbar').style.width=(li.within/li.needed*100)+'%';
