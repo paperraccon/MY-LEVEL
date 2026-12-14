@@ -323,9 +323,9 @@ const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.passw
 }
 async function runStartupSmokeChecks() {
  const checks=[
-  {path:"/",type:/text\/html/i,content:/id=["']authForm["']/},
-  {path:"/prime-visual-foundation.css",type:/text\/css/i,content:/--prime-blue/},
-  {path:"/storybook-room.svg",type:/image\/svg\+xml/i,content:/<svg\\b[\\s\\S]*<\\/svg>/}
+  {path:"/",type:"text/html",contains:"id=\"authForm\""},
+  {path:"/prime-visual-foundation.css",type:"text/css",contains:"--prime-blue"},
+  {path:"/storybook-room.svg",type:"image/svg+xml",starts:"<svg",ends:"</svg>"}
  ];
  let failed=false;
  for(const check of checks){
@@ -333,7 +333,9 @@ async function runStartupSmokeChecks() {
    const response=await fetch("http://127.0.0.1:"+PORT+check.path,{signal:AbortSignal.timeout(5000)});
    const contentType=response.headers.get("content-type")||"";
    const content=await response.text();
-   if(!response.ok||!check.type.test(contentType)||!check.content.test(content))throw new Error("HTTP "+response.status+", Content-Type "+contentType+", expected content missing");
+   const validType=contentType.includes(check.type);
+   const validContent=check.contains?content.includes(check.contains):content.trimStart().startsWith(check.starts)&&content.trimEnd().endsWith(check.ends);
+   if(!response.ok||!validType||!validContent)throw new Error("HTTP "+response.status+", Content-Type "+contentType+", expected content missing");
    console.log("STARTUP_SMOKE PASS "+check.path);
   }catch(error){failed=true;console.error("STARTUP_SMOKE FAIL "+check.path+": "+error.message)}
  }
