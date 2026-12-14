@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),path=requir
 const {spawn}=require("node:child_process"),{once}=require("node:events"),{setTimeout:delay}=require("node:timers/promises"),{Client}=require("pg");
 const root=path.resolve(__dirname,".."),databaseUrl=process.env.TEST_DATABASE_URL;
 if(!databaseUrl)throw new Error("TEST_DATABASE_URL is required.");
-const parsed=new URL(databaseUrl),dbName=decodeURIComponent(parsed.pathname.replace(/^\\//,""));
+const parsed=new URL(databaseUrl),dbName=decodeURIComponent(parsed.pathname.slice(1));
 const localHosts=["localhost","127.0.0.1","::1"];
 const localSafe=localHosts.includes(parsed.hostname)&&/_test$/i.test(dbName);
 const railwaySafe=process.env.ALLOW_REMOTE_TEST_DATABASE==="true"
