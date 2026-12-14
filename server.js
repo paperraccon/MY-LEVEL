@@ -36,7 +36,7 @@ async function checkLoginLimit(email,ip){
 }
 async function recordLoginFailure(email,ip){
  const keys=loginKeys(email,ip);
- await pool.query("INSERT INTO auth_rate_limits(bucket_key,window_started_at,attempt_count) SELECT key,now(),1 FROM unnest($1::text[]) AS key ON CONFLICT(bucket_key) DO UPDATE SET window_started_at=CASE WHEN auth_rate_limits.window_started_at<now()-interval '15 minutes' THEN now() ELSE auth_rate_limits.window_started_at END,attempt_count=CASE WHEN auth_rate_limits.window_started_at<now()-interval '15 minutes' THEN 1 ELSE auth_rate_limits.attempt_count+1 END",[[keys.pair,keys.ip]]);
+ await pool.query("INSERT INTO auth_rate_limits(bucket_key,window_started_at,attempt_count) SELECT bucket_key,now(),1 FROM unnest($1::text[]) AS t(bucket_key) ON CONFLICT(bucket_key) DO UPDATE SET window_started_at=CASE WHEN auth_rate_limits.window_started_at<now()-interval '15 minutes' THEN now() ELSE auth_rate_limits.window_started_at END,attempt_count=CASE WHEN auth_rate_limits.window_started_at<now()-interval '15 minutes' THEN 1 ELSE auth_rate_limits.attempt_count+1 END",[[keys.pair,keys.ip]]);
 }
 async function clearLoginPair(email,ip){const keys=loginKeys(email,ip);await pool.query("DELETE FROM auth_rate_limits WHERE bucket_key=$1",[keys.pair])}
 async function initDb(){
