@@ -2,17 +2,26 @@
 const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path"),net=require("node:net");
 const {spawn}=require("node:child_process"),{once}=require("node:events"),{setTimeout:delay}=require("node:timers/promises"),{Client}=require("pg");
 const root=path.resolve(__dirname,".."),databaseUrl=process.env.TEST_DATABASE_URL;
-if(!databaseUrl)throw new Error("TEST_DATABASE_URL is required; integration tests must use an isolated local database.");
-const parsed=new URL(databaseUrl),dbName=decodeURIComponent(parsed.pathname.replace(/^\//,""));
-if(!["localhost","127.0.0.1","::1"].includes(parsed.hostname)||!/_test$/i.test(dbName))throw new Error("Refusing to run integration tests against a non-local or non-test database.");
+if(!databaseUrl)throw new Error("TEST_DATABASE_URL is required.");
+const parsed=new URL(databaseUrl),dbName=decodeURIComponent(parsed.pathname.replace(/^\\//,""));
+const localHosts=["localhost","127.0.0.1","::1"];
+const localSafe=localHosts.includes(parsed.hostname)&&/_test$/i.test(dbName);
+const railwaySafe=process.env.ALLOW_REMOTE_TEST_DATABASE==="true"
+ &&process.env.NODE_ENV==="test"
+ &&process.env.TEST_DATABASE_PROJECT_ID==="1f5dab41-0def-4b7d-985f-729883b16a53"
+ &&process.env.TEST_DATABASE_HOST==="postgres.railway.internal"
+ &&parsed.hostname===process.env.TEST_DATABASE_HOST
+ &&dbName==="railway";
+if(!localSafe&&!railwaySafe)throw new Error("Refusing integration tests: database is not an explicitly approved local test database or the isolated my-level-test Railway database.");
+const dbSsl=process.env.TEST_DATABASE_SSL==="false"?false:{rejectUnauthorized:false};
 function freePort(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(e=>e?reject(e):resolve(p))})})}
 function cookieFrom(r){const h=r.headers.get("set-cookie")||"",c=h.split(";")[0];assert.match(c,/^my_level_session=/);for(const x of ["HttpOnly","Secure","SameSite=Lax"])assert.ok(h.includes(x),x);return c}
 test("Vector account, daily check-in, permissions and session flows", {timeout:90000}, async t=>{
  const schema="vector_test_"+process.pid+"_"+Date.now(),adminUrl=new URL(databaseUrl);adminUrl.searchParams.delete("options");
- const admin=new Client({connectionString:adminUrl.toString(),ssl:false});await admin.connect();await admin.query('CREATE SCHEMA "'+schema+'"');
+ const admin=new Client({connectionString:adminUrl.toString(),ssl:dbSsl});await admin.connect();await admin.query('CREATE SCHEMA "'+schema+'"');
  const scopedUrl=new URL(databaseUrl);scopedUrl.searchParams.set("options","-c search_path="+schema);
  const port=await freePort(),base="http://127.0.0.1:"+port,bootstrap=process.env.TEST_BOOTSTRAP_CODE||"vector-test-bootstrap-secret";
- const child=spawn(process.execPath,["server.js"],{cwd:root,env:{...process.env,DATABASE_URL:scopedUrl.toString(),DATABASE_SSL:"false",BOOTSTRAP_CODE:bootstrap,PORT:String(port),NODE_ENV:"test"},stdio:["ignore","pipe","pipe"]});
+ const child=spawn(process.execPath,["server.js"],{cwd:root,env:{...process.env,DATABASE_URL:scopedUrl.toString(),DATABASE_SSL:process.env.TEST_DATABASE_SSL==="false"?"false":"true",BOOTSTRAP_CODE:bootstrap,PORT:String(port),NODE_ENV:"test"},stdio:["ignore","pipe","pipe"]});
  let output="";child.stdout.on("data",x=>output+=x.toString());child.stderr.on("data",x=>output+=x.toString());
  t.after(async()=>{if(child.exitCode===null&&child.signalCode===null){child.kill("SIGTERM");await Promise.race([once(child,"exit"),delay(5000)])}if(child.exitCode===null&&child.signalCode===null)child.kill("SIGKILL");await admin.query('DROP SCHEMA IF EXISTS "'+schema+'" CASCADE');await admin.end()});
  async function request(route,o={}){const headers={};if(o.body!==undefined)headers["content-type"]="application/json";if(o.cookie)headers.cookie=o.cookie;if(o.origin)headers.origin=o.origin;const r=await fetch(base+route,{method:o.method||"GET",headers,body:o.body===undefined?undefined:JSON.stringify(o.body)});const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}return {status:r.status,headers:r.headers,data,text:raw}}
