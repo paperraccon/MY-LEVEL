@@ -126,5 +126,5 @@ test("prototype-aligned navigation keeps every real app section reachable", () =
   assert.match(html, /sidebar-brand/);
   assert.match(html, /data-go="profile"/);
   assert.match(html, /data-go="achievements"/);
-  assert.match(html, /prime-visual-foundation\\.css\\?v=2/);
+  assert.ok(html.includes("prime-visual-foundation.css?v=2"));
 });
