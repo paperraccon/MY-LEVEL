@@ -170,3 +170,70 @@ body{
   #app .hero-side{grid-template-columns:1fr 1fr}
   #app .progress-rings{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Final shell alignment: brand in the navigation rail, player controls in the top bar. */
+#app .top{
+  grid-template-columns:minmax(170px,.9fr) minmax(210px,1.15fr) auto minmax(280px,1.55fr);
+  gap:12px;
+}
+#app .top-player{
+  display:flex;align-items:center;gap:10px;min-width:0;padding:4px 8px;
+  border:1px solid transparent;border-radius:16px;background:transparent;color:#fff;
+  text-align:left;cursor:pointer;font:inherit;box-shadow:none;
+}
+#app .top-player:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+#app .top-player:focus-visible,#app .top-gems:focus-visible,#app .navbtn:focus-visible{
+  outline:3px solid #ffe08a;outline-offset:3px;
+}
+#app .player-chevron{margin-left:auto;color:#dfe4ff;font-size:18px}
+#app .top-gems{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:8px 13px;border:1px solid rgba(255,255,255,.2);border-radius:16px;
+  background:rgba(31,37,91,.58);color:#fff;font:inherit;font-weight:800;cursor:pointer;
+}
+#app .top-gems span{font-size:23px}
+#app .top-gems:hover{background:rgba(255,255,255,.15)}
+#app .sidebar-brand{
+  display:flex;align-items:center;gap:10px;padding:4px 8px 18px;margin:0 0 12px;
+  border-bottom:1px solid rgba(255,255,255,.2);
+}
+#app .sidebar-brand .brand-crown{font-size:32px;line-height:1;color:#ffdc75;text-shadow:0 3px 8px #17204f}
+#app .sidebar-brand .brand-copy{min-width:0}
+#app .sidebar-brand .eyebrow{font-size:9px;letter-spacing:.12em;color:#cbd5ff}
+#app .sidebar-brand .title{margin:1px 0 0;color:#fff;font-size:20px;font-weight:900;line-height:1.05;letter-spacing:-.035em}
+#app .storybook-sidebar{position:sticky;top:14px;align-self:start}
+#app .sidebar-menu{gap:8px}
+#app .storybook-sidebar .navbtn{min-height:46px}
+#app .sidebar-mascot{min-height:170px}
+#app .sidebar-mascot .sleeping-cat{font-size:64px}
+#app .view{min-width:0}
+#app .view .panel+.panel{margin-top:12px}
+#app .view-help .panel{height:100%}
+#app button:disabled{cursor:not-allowed;opacity:.62}
+#app :focus-visible{scroll-margin:18px}
+@media(max-width:1180px){
+  #app .top{grid-template-columns:minmax(160px,1fr) minmax(190px,1.1fr) auto}
+  #app .top-music{grid-column:1/-1}
+}
+@media(max-width:760px){
+  #app .top{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  #app .top-player{justify-self:start}
+  #app .top-level{grid-column:1/-1}
+  #app .top-gems{justify-self:end;min-height:42px}
+  #app .top-music{grid-column:1/-1}
+  #app .storybook-sidebar{position:static;min-height:0;padding:10px}
+  #app .sidebar-brand{padding:2px 7px 10px;margin-bottom:8px}
+  #app .sidebar-brand .brand-crown{font-size:25px}
+  #app .sidebar-brand .title{font-size:17px}
+  #app .sidebar-brand .eyebrow{font-size:8px}
+  #app .sidebar-menu{display:flex;overflow-x:auto;gap:5px;padding:2px 1px 6px;scrollbar-width:thin}
+  #app .storybook-sidebar .navbtn{flex:0 0 auto;width:auto;min-height:40px;padding:9px 11px}
+  #app .sidebar-mascot{display:none}
+}
+@media(max-width:430px){
+  #app .top-player{padding:2px 4px}
+  #app .player-chevron{display:none}
+  #app .top-gems{padding:7px 10px;font-size:12px}
+  #app .top-gems span{font-size:19px}
+}
