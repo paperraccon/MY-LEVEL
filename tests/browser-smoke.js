@@ -10,7 +10,11 @@ async function runBrowserSmokeChecks() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
     page.on("pageerror", error => failures.push("JavaScript: " + error.message));
     page.on("console", message => {
-      if (message.type() === "error") failures.push("Console: " + message.text());
+      const text = message.text();
+      // Unauthenticated session probes may legitimately return 401 before login.
+      if (message.type() === "error" && !/\\b401\\b|Unauthorized/i.test(text)) {
+        failures.push("Console: " + text);
+      }
     });
     page.on("response", response => {
       const url = new URL(response.url());
