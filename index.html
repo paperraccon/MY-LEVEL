@@ -51,6 +51,20 @@ body:before{opacity:.42;background-image:radial-gradient(2px 2px at 18px 34px,#e
 .toast{background:#d7eaf5;color:#172a39}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
+
+.goal-card{margin-top:13px;padding:18px;border:1px solid #34485a;border-radius:15px;background:rgba(27,42,57,.94)}
+.goal-card h3{margin:0 0 12px;color:#edf4fa;font-size:15px}
+.goal-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(90px,1fr);gap:9px}
+.goal-field{display:grid;gap:6px;color:#a1b1bf;font-size:11px;font-weight:700}
+.goal-field input{width:100%;min-width:0;padding:10px;border:1px solid #3a5062;border-radius:9px;background:#142333;color:#edf4fa}
+.goal-save{margin-top:10px}
+.goal-current{display:flex;align-items:end;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid #34485a}
+.goal-current .goal-field{flex:1}
+.goal-progress{height:6px;margin-top:12px;border-radius:10px;background:#344555;overflow:hidden}
+.goal-progress i{display:block;height:100%;background:#8dbbd0;border-radius:10px}
+.goal-caption{margin-top:7px;color:#a1b1bf;font-size:12px}
+.goal-empty{color:#a1b1bf;font-size:12px;margin:12px 0 0}
+@media(max-width:760px){.goal-fields{grid-template-columns:1fr 1fr}.goal-fields .goal-field:first-child{grid-column:1/-1}.goal-current{align-items:stretch}}
 @media(max-width:760px){.shell{padding:0 17px 40px}.top{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto}.nav button{flex:1;padding:9px 8px}.user-name{display:none}.page{padding-top:28px}.page h1{font-size:29px}.today-card{padding:17px}.actions{grid-template-columns:1fr}.action{min-height:0;padding:14px}.action strong{margin-top:10px}.directions{grid-template-columns:1fr}.summary-grid{gap:9px}.summary{padding:15px}}
 </style>
 </head>
@@ -76,24 +90,53 @@ body:before{opacity:.42;background-image:radial-gradient(2px 2px at 18px 34px,#e
 <div class="today-card"><div class="today-head"><div><h2>План на день</h2><span class="day-label" id="todayDate">Сегодня</span></div><div class="today-meta"><span class="today-count" id="todayCount">0 из 3 выполнено</span></div></div><div class="progress-line"><i id="todayBar" style="width:0%"></i></div><div class="focus-panel" aria-live="polite"><span>ГЛАВНЫЙ ШАГ СЕЙЧАС</span><strong id="focusTitle">Выбери одно действие</strong><p id="focusDetail">Начни с небольшого шага — остальное подождёт.</p><div class="focus-icon" aria-hidden="true">❄</div></div><div class="actions" id="actions"></div><div class="daily-message" id="dailyMessage">Выбери одно действие и начни с него. Остальное подождёт.</div></div>
 <div class="section-head"><h2>Три направления</h2><button class="text-link" data-goto="directions">Подробнее</button></div><div class="directions" id="homeDirections"></div></section>
 <section id="view-progress" class="hidden"><div class="eyebrow">ДИНАМИКА</div><h1>Твой прогресс.</h1><p class="lead">Считаем выполненные действия, а не нажатия и обещания.</p><div class="summary-grid"><div class="summary"><span>За последние 7 дней</span><strong id="weekValue">0 / 21</strong><small>Отмеченных действий</small></div><div class="summary"><span>За последние 30 дней</span><strong id="monthValue">0 / 90</strong><small>Отмеченных действий</small></div></div><div class="today-card"><div class="today-head"><h2>Сегодня</h2><span class="today-count" id="progressToday">0 из 3</span></div><div class="progress-line"><i id="progressTodayBar" style="width:0%"></i></div><p class="muted">Прогресс обновляется, когда ты отмечаешь выполненное действие.</p></div></section>
-<section id="view-directions" class="hidden"><div class="eyebrow">ТРИ СФЕРЫ</div><h1>Направления развития.</h1><p class="lead">Без лишних разделов. Только то, что помогает меняться.</p><div class="directions" id="allDirections" style="margin-top:24px"></div></section>
+<section id="view-directions" class="hidden"><div class="eyebrow">ТРИ СФЕРЫ</div><h1>Направления развития.</h1><p class="lead">Без лишних разделов. Только то, что помогает меняться.</p><div class="directions" id="allDirections" style="margin-top:24px"></div><div class="section-head"><h2>Цели и результаты</h2></div><p class="muted">Задай измеримый результат и обновляй фактическое значение по мере продвижения.</p><div class="goals-list" id="goalsList"></div></section>
 <section id="view-members" class="hidden"><div class="eyebrow">СООБЩЕСТВО</div><h1>Участники.</h1><p class="lead">Люди, которые развиваются вместе с тобой.</p><div id="membersList" class="directions" style="margin-top:24px"></div><p class="muted" id="membersNote" style="margin-top:14px"></p></section>
 <section id="view-profile" class="hidden"><div class="eyebrow">АККАУНТ</div><h1>Профиль.</h1><p class="lead">Твои данные для входа и личного пространства.</p><div class="profile-card"><div class="profile-row"><span>Имя</span><strong id="profileName">—</strong></div><div class="profile-row"><span>Почта</span><strong id="profileEmail">—</strong></div><div class="profile-row"><span>Роль</span><strong id="profileRole">—</strong></div><div id="ownerTools" class="owner-tools hidden"><button class="secondary" id="makeInvite">Создать приглашение</button><p class="muted" id="inviteResult"></p></div></div></section>
 </main></div>
 <script>
 (()=>{"use strict";if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const $=id=>document.getElementById(id);let mode="login",user=null,data=null;
+const $=id=>document.getElementById(id);let mode="login",user=null,data=null,goals=[];
 async function api(path,options={}){const r=await fetch(path,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||"Не удалось выполнить действие.");return d}
 function authMode(next){mode=next;const setup=next==="setup",reg=next==="register";$("authTitle").textContent=setup?"Создай аккаунт владельца":reg?"Создать аккаунт":"С возвращением";$("authHint").textContent=setup?"Это первый аккаунт и управляющий проекта.":reg?"Для регистрации нужен код приглашения.":"Войди, чтобы продолжить свой путь.";$("nameField").classList.toggle("hidden",!setup&&!reg);$("inviteField").classList.toggle("hidden",!reg);$("bootstrapField").classList.toggle("hidden",!setup);$("showRegister").classList.toggle("hidden",reg||setup);$("showLogin").classList.toggle("hidden",!reg);$("authSubmit").textContent=setup?"Создать аккаунт":reg?"Зарегистрироваться":"Войти";$("password").autocomplete=reg||setup?"new-password":"current-password";$("authError").textContent=""}
 async function checkSetup(){try{const s=await api("/api/setup-status");if(s.needsSetup)authMode("setup")}catch{}}
 $("showRegister").onclick=()=>authMode("register");$("showLogin").onclick=()=>authMode("login");
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authError").textContent="";const payload={email:$("email").value,password:$("password").value,displayName:$("displayName").value,inviteCode:$("inviteCode").value,code:$("bootstrapCode").value};try{const endpoint=mode==="setup"?"/api/setup":mode==="register"?"/api/register":"/api/login";const r=await api(endpoint,{method:"POST",body:JSON.stringify(payload)});await enter(r.user)}catch(err){$("authError").textContent=err.message}finally{$("authSubmit").disabled=false}};
 async function enter(u){user=u;$("authScreen").classList.add("hidden");$("app").classList.remove("hidden");$("userName").textContent=u.display_name||u.email;$("profileName").textContent=u.display_name||"—";$("profileEmail").textContent=u.email;$("profileRole").textContent=u.role==="owner"?"Владелец":"Участник";if(u.role==="owner")$("ownerTools").classList.remove("hidden");await load()}
-async function load(){data=await api("/api/dashboard");render()}
-function render(){const percent=Math.round(data.todayDone/3*100);const next=data.directions.find(d=>!d.done);$("focusTitle").textContent=next?next.action:"На сегодня всё";$("focusDetail").textContent=next?next.detail+" — начни с этого, без спешки.":"Все три направления закрыты. Теперь отдых — тоже часть прогресса."; $("todayCount").textContent=data.todayDone+" из 3 выполнено";$("todayBar").style.width=percent+"%";const date=data.date?new Date(data.date+"T12:00:00"):new Date();$("todayDate").textContent=date.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});$("dailyMessage").textContent=data.todayDone===3?"Все три направления сегодня закрыты. Отличная работа — теперь можно спокойно отдыхать.":data.todayDone===0?"Начни с одного небольшого действия. Не нужно ждать идеального настроения.":"Осталось выполнить "+(3-data.todayDone)+" действия. Продолжай в своём темпе.";$("progressToday").textContent=data.todayDone+" из 3";$("progressTodayBar").style.width=percent+"%";$("weekValue").textContent=data.weekDone+" / 21";$("monthValue").textContent=data.monthDone+" / 90";
+async function load(){const results=await Promise.all([api("/api/dashboard"),api("/api/goals")]);data=results[0];goals=results[1].goals;render()}
+function render(){renderGoals();const percent=Math.round(data.todayDone/3*100);const next=data.directions.find(d=>!d.done);$("focusTitle").textContent=next?next.action:"На сегодня всё";$("focusDetail").textContent=next?next.detail+" — начни с этого, без спешки.":"Все три направления закрыты. Теперь отдых — тоже часть прогресса."; $("todayCount").textContent=data.todayDone+" из 3 выполнено";$("todayBar").style.width=percent+"%";const date=data.date?new Date(data.date+"T12:00:00"):new Date();$("todayDate").textContent=date.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});$("dailyMessage").textContent=data.todayDone===3?"Все три направления сегодня закрыты. Отличная работа — теперь можно спокойно отдыхать.":data.todayDone===0?"Начни с одного небольшого действия. Не нужно ждать идеального настроения.":"Осталось выполнить "+(3-data.todayDone)+" действия. Продолжай в своём темпе.";$("progressToday").textContent=data.todayDone+" из 3";$("progressTodayBar").style.width=percent+"%";$("weekValue").textContent=data.weekDone+" / 21";$("monthValue").textContent=data.monthDone+" / 90";
 $("actions").innerHTML=data.directions.map(d=>'<button class="action '+(d.done?'done':'')+'" data-check="'+d.id+'"><span class="action-top"><span class="direction-dot">'+d.emoji+'</span><span class="check">'+(d.done?'✓':'')+'</span></span><strong>'+d.action+'</strong><small>'+d.detail+'</small></button>').join("");
 const cards=data.directions.map(d=>'<article class="direction"><h3>'+d.title+'</h3><p>'+d.description+'</p><div class="tiny"><i style="width:'+(d.done?100:0)+'%"></i></div></article>').join("");$("homeDirections").innerHTML=cards;$("allDirections").innerHTML=cards;
 document.querySelectorAll("[data-check]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{data=await api("/api/checkin",{method:"POST",body:JSON.stringify({direction:b.dataset.check})});render()}catch(e){toast(e.message)}finally{b.disabled=false}});
+}
+
+function renderGoals(){
+ const box=$("goalsList");box.replaceChildren();
+ const titles={body:"Тело",career:"Карьера и деньги",mind:"Голова"};
+ for(const direction of data.directions){
+  const goal=goals.find(g=>g.direction===direction.id),card=document.createElement("article");card.className="goal-card";
+  const heading=document.createElement("h3");heading.textContent=titles[direction.id];card.append(heading);
+  const form=document.createElement("form");form.className="goal-fields";
+  const makeField=(label,type,value,placeholder)=>{const wrap=document.createElement("label");wrap.className="goal-field";wrap.textContent=label;const input=document.createElement("input");input.type=type;input.value=value??"";input.placeholder=placeholder||"";input.required=true;if(type==="number"){input.min="0.01";input.step="0.01"}wrap.append(input);form.append(wrap);return input};
+  const title=makeField("К какому результату идёшь?","text",goal?.title||"","Например: 5 000 шагов в день");title.maxLength=100;
+  const target=makeField("Цель","number",goal?.target_value??"","5000");
+  const unit=makeField("Единица","text",goal?.unit||"","шагов");unit.maxLength=20;
+  const save=document.createElement("button");save.type="submit";save.className="primary goal-save";save.textContent=goal?"Сохранить цель":"Создать цель";form.append(save);
+  form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const result=await api("/api/goals",{method:"PUT",body:JSON.stringify({direction:direction.id,title:title.value,targetValue:Number(target.value),unit:unit.value})});goals=goals.filter(g=>g.direction!==direction.id).concat(result.goal);renderGoals();toast("Цель сохранена")}catch(err){toast(err.message)}finally{save.disabled=false}};
+  card.append(form);
+  if(goal){
+   const current=document.createElement("form");current.className="goal-current";
+   const wrap=document.createElement("label");wrap.className="goal-field";wrap.textContent="Сейчас выполнено";
+   const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=goal.current_value;input.required=true;wrap.append(input);current.append(wrap);
+   const update=document.createElement("button");update.type="submit";update.className="secondary";update.textContent="Обновить";current.append(update);
+   current.onsubmit=async e=>{e.preventDefault();update.disabled=true;try{const result=await api("/api/goals/progress",{method:"POST",body:JSON.stringify({direction:direction.id,value:Number(input.value)})});goals=goals.map(g=>g.direction===direction.id?result.goal:g);renderGoals();toast("Прогресс обновлён")}catch(err){toast(err.message)}finally{update.disabled=false}};
+   card.append(current);
+   const pct=Math.min(100,Math.round(Number(goal.current_value)/Number(goal.target_value)*100));
+   const bar=document.createElement("div");bar.className="goal-progress";const fill=document.createElement("i");fill.style.width=pct+"%";bar.append(fill);card.append(bar);
+   const caption=document.createElement("p");caption.className="goal-caption";caption.textContent=goal.current_value+" / "+goal.target_value+" "+goal.unit+" · "+pct+"%";card.append(caption);
+  }else{const empty=document.createElement("p");empty.className="goal-empty";empty.textContent="Цель ещё не задана. Начни с простого и конкретного результата.";card.append(empty)}
+  box.append(card);
+ }
 }
 async function showView(name){["home","progress","directions","members","profile"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(name==="members")await loadMembers();window.scrollTo(0,0)}
 async function loadMembers(){const box=$("membersList"),note=$("membersNote");box.replaceChildren();note.textContent="Загружаем список…";try{const r=await api("/api/members");note.textContent=r.members.length+" участников";if(!r.members.length)note.textContent="Пока здесь только ты.";for(const m of r.members){const card=document.createElement("article");card.className="direction member-card";const avatar=document.createElement("div");avatar.className="member-avatar";avatar.textContent=(m.display_name||"?").trim().slice(0,1).toUpperCase();const name=document.createElement("h3");name.textContent=m.display_name||"Без имени";const role=document.createElement("p");role.textContent=m.role==="owner"?"Владелец":"Участник";const joined=document.createElement("p");joined.textContent="С нами с "+new Date(m.created_at).toLocaleDateString("ru-RU");card.append(avatar,name,role,joined);box.append(card)}}catch(e){note.textContent=e.message}}
