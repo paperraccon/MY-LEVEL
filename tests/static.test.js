@@ -122,7 +122,7 @@ test("prototype-aligned navigation keeps every real app section reachable", () =
     assert.match(html, new RegExp('id="view-' + view + '"'), "Missing app section: " + view);
   }
 
-  assert.match(html, /help:"\\/help"/);
+  assert.ok(html.includes('help:"/help"'));
   assert.match(html, /sidebar-brand/);
   assert.match(html, /data-go="profile"/);
   assert.match(html, /data-go="achievements"/);
