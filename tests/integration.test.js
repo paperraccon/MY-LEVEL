@@ -18,7 +18,7 @@ function freePort(){return new Promise((resolve,reject)=>{const s=net.createServ
 function cookieFrom(r){const h=r.headers.get("set-cookie")||"",c=h.split(";")[0];assert.match(c,/^my_level_session=/);for(const x of ["HttpOnly","Secure","SameSite=Lax"])assert.ok(h.includes(x),x);return c}
 test("Vector account, daily check-in, permissions and session flows", {timeout:90000}, async t=>{
  const schema="vector_test_"+process.pid+"_"+Date.now(),adminUrl=new URL(databaseUrl);adminUrl.searchParams.delete("options");
- const admin=new Client({connectionString:adminUrl.toString(),ssl:dbSsl});await admin.connect();await admin.query('CREATE SCHEMA "'+schema+'"');
+ const admin=new Client({connectionString:adminUrl.toString(),ssl:dbSsl});await admin.connect();await admin.query("SET search_path TO \""+schema+"\"");await admin.query('CREATE SCHEMA "'+schema+'"');
  const scopedUrl=new URL(databaseUrl);scopedUrl.searchParams.set("options","-c search_path="+schema);
  const port=await freePort(),base="http://127.0.0.1:"+port,bootstrap=process.env.TEST_BOOTSTRAP_CODE||"vector-test-bootstrap-secret";
  const child=spawn(process.execPath,["server.js"],{cwd:root,env:{...process.env,DATABASE_URL:scopedUrl.toString(),DATABASE_SSL:process.env.TEST_DATABASE_SSL==="false"?"false":"true",BOOTSTRAP_CODE:bootstrap,PORT:String(port),NODE_ENV:"test"},stdio:["ignore","pipe","pipe"]});
