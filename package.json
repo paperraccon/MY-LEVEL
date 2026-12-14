@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "check": "node --test tests/static.test.js",
+    "check": "node --test tests/static.test.js tests/assistant.test.js",
     "test": "npm run check",
     "test:static": "npm run check",
     "test:integration": "node --test tests/integration.test.js",
