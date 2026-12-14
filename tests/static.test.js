@@ -98,3 +98,14 @@ test("database initialization never drops existing user data", () => {
   const server = read("server.js");
   assert.doesNotMatch(server, /DROP TABLE\s+IF EXISTS/i);
 });
+
+test("storybook illustration is present, referenced, and served as SVG", () => {
+  const svg = read("public/storybook-room.svg");
+  const html = read("index.html");
+  const server = read("server.js");
+
+  assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'), "SVG must declare its XML namespace");
+  assert.ok(svg.trimEnd().endsWith("</svg>"), "SVG must have a closing root element");
+  assert.ok(html.includes('src="/storybook-room.svg"'), "Dashboard must reference the room illustration");
+  assert.ok(server.includes('route==="/storybook-room.svg"'), "Server must expose the illustration route");
+});
