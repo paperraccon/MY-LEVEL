@@ -1,13 +1,8 @@
 "use strict";
 
 async function runBrowserSmokeChecks() {
-  const chromium = require("@sparticuz/chromium");
-  const { chromium: playwright } = require("playwright-core");
-  const browser = await playwright.launch({
-    args: chromium.args,
-    executablePath: await chromium.executablePath(),
-    headless: true
-  });
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch({ headless: true });
   const failures = [];
   const responses = new Map();
   let screenshot;
