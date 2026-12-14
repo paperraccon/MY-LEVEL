@@ -323,9 +323,9 @@ const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.passw
 }
 async function runStartupSmokeChecks() {
  const checks=[
-  {path:"/",type:/text\\/html/i,content:/id=["']authForm["']/},
-  {path:"/prime-visual-foundation.css",type:/text\\/css/i,content:/--prime-blue/},
-  {path:"/storybook-room.svg",type:/image\\/svg\\+xml/i,content:/<svg\\b[\\s\\S]*<\\/svg>/}
+  {path:"/",type:/text\/html/i,content:/id=["']authForm["']/},
+  {path:"/prime-visual-foundation.css",type:/text\/css/i,content:/--prime-blue/},
+  {path:"/storybook-room.svg",type:/image\/svg\+xml/i,content:/<svg\\b[\\s\\S]*<\\/svg>/}
  ];
  let failed=false;
  for(const check of checks){
