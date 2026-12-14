@@ -10,6 +10,7 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
 const htmlFile = path.join(__dirname, "index.html");
 const COOKIE = "my_level_session";
+let startupSmokePassed = false;
 
 function hash(v) { return crypto.createHash("sha256").update(v).digest("hex"); }
 function token() { return crypto.randomBytes(32).toString("base64url"); }
@@ -91,7 +92,7 @@ async function initDb() {
 }
 async function handle(req,res) {
  const url=new URL(req.url,"http://"+(req.headers.host||"localhost")), route=url.pathname;
- if(route==="/health"){await pool.query("SELECT 1");return send(res,200,{ok:true});}
+ if(route==="/health"){if(!startupSmokePassed)return send(res,503,{ok:false,reason:"Startup checks are still running or failed."});await pool.query("SELECT 1");return send(res,200,{ok:true});}
  if(route==="/sw.js"){fs.readFile(path.join(__dirname,"sw.js"),(err,data)=>{if(err){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});return res.end("Not found")}res.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});res.end(data)});return;}
  if(route.startsWith("/api/")&&!originOK(req))return send(res,403,{error:"Недопустимый источник запроса."});
  if(route==="/api/client-diagnostic"&&req.method==="POST"){const b=await body(req);console.error("CLIENT_DIAGNOSTIC",JSON.stringify({type:clean(b.type,30),message:clean(b.message,300),source:clean(b.source,120),line:Number.isFinite(Number(b.line))?Number(b.line):0}));res.writeHead(204,{"Cache-Control":"no-store"});res.end();return;}
@@ -315,8 +316,31 @@ const b=await body(req),email=clean(b.email,254).toLowerCase(),pw=typeof b.passw
  if(route.startsWith("/api/members/")&&route.endsWith("/permanent")&&req.method==="DELETE"){const u=await needUser(req,res);if(!u)return;if(u.role!=="owner")return send(res,403,{error:"Только владелец может удалять аккаунты."});const id=Number(route.split("/")[3]);if(!Number.isSafeInteger(id)||id<1||id===Number(u.id))return send(res,400,{error:"Нельзя удалить этот аккаунт."});const b=await body(req),confirmEmail=clean(b.confirmEmail,254).toLowerCase();if(!validEmail(confirmEmail))return send(res,400,{error:"Для подтверждения введи почту аккаунта."});const c=await pool.connect();try{await c.query("BEGIN");const target=await c.query("SELECT id,email FROM users WHERE id=$1 AND role='member' AND active=true FOR UPDATE",[id]);if(!target.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Активный аккаунт участника не найден."})}if(target.rows[0].email.toLowerCase()!==confirmEmail){await c.query("ROLLBACK");return send(res,400,{error:"Почта не совпадает. Аккаунт не удалён."})}await c.query("DELETE FROM invites WHERE created_by=$1",[id]);await c.query("DELETE FROM users WHERE id=$1 AND role='member'",[id]);await c.query("COMMIT");return send(res,200,{ok:true,deleted:true})}catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}}
  if(route.startsWith("/api/members/")&&req.method==="DELETE"){const u=await needUser(req,res);if(!u)return;if(u.role!=="owner")return send(res,403,{error:"Только владелец может отзывать доступ."});const id=Number(route.split("/").pop());if(!Number.isSafeInteger(id)||id<1||id===Number(u.id))return send(res,400,{error:"Нельзя отозвать доступ этому аккаунту."});const b=await body(req),confirmEmail=clean(b.confirmEmail,254).toLowerCase();if(!validEmail(confirmEmail))return send(res,400,{error:"Для подтверждения введи почту аккаунта."});const c=await pool.connect();try{await c.query("BEGIN");const target=await c.query("SELECT id,email FROM users WHERE id=$1 AND role='member' AND active=true FOR UPDATE",[id]);if(!target.rowCount){await c.query("ROLLBACK");return send(res,404,{error:"Участник не найден или уже отключён."})}if(target.rows[0].email.toLowerCase()!==confirmEmail){await c.query("ROLLBACK");return send(res,400,{error:"Почта не совпадает. Доступ не отключён."})}await c.query("UPDATE users SET active=false WHERE id=$1",[id]);await c.query("DELETE FROM sessions WHERE user_id=$1",[id]);await c.query("COMMIT");return send(res,200,{ok:true})}catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}}
  if(route==="/api/invites"&&req.method==="POST"){const u=await needUser(req,res);if(!u)return;if(u.role!=="owner")return send(res,403,{error:"Создавать приглашения может только владелец."});const code=crypto.randomBytes(16).toString("hex").toUpperCase();const r=await pool.query("INSERT INTO invites(code_hash,created_by,expires_at) VALUES($1,$2,now()+interval '10 minutes') RETURNING id",[hash(code),u.id]);return send(res,201,{code,inviteId:r.rows[0].id,expiresInMinutes:10})}
+ if(route==="/prime-visual-foundation.css"&&req.method==="GET"){const cssPath=path.join(__dirname,"public","prime-visual-foundation.css");fs.readFile(cssPath,(err,data)=>{if(err){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});return res.end("Visual foundation stylesheet not found.")}res.writeHead(200,{"Content-Type":"text/css; charset=utf-8","Cache-Control":"public, max-age=3600"});res.end(data)});return}
  if(route==="/storybook-room.svg"&&req.method==="GET"){const artPath=path.join(__dirname,"public","storybook-room.svg");fs.readFile(artPath,(err,data)=>{if(err)return send(res,404,{error:"Иллюстрация не найдена."});res.writeHead(200,{"Content-Type":"image/svg+xml; charset=utf-8","Cache-Control":"public, max-age=86400"});res.end(data)});return}
  if(route.startsWith("/api/"))return send(res,404,{error:"Не найдено."});
  fs.readFile(htmlFile,(err,data)=>{if(err)return send(res,500,{error:"Файл приложения недоступен."});res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"});res.end(data)});
 }
-initDb().then(()=>http.createServer((req,res)=>handle(req,res).catch(e=>{console.error("Request failed:",e.message);if(!res.headersSent)send(res,500,{error:"Внутренняя ошибка сервера."});else res.end()})).listen(PORT,"0.0.0.0",()=>console.log("MY-LEVEL listening on "+PORT))).catch(e=>{console.error("Database initialization failed:",e);process.exit(1)});
+async function runStartupSmokeChecks() {
+ const checks=[
+  {path:"/",type:/text\\/html/i,content:/id=["']authForm["']/},
+  {path:"/prime-visual-foundation.css",type:/text\\/css/i,content:/--prime-blue/},
+  {path:"/storybook-room.svg",type:/image\\/svg\\+xml/i,content:/<svg\\b[\\s\\S]*<\\/svg>/}
+ ];
+ let failed=false;
+ for(const check of checks){
+  try{
+   const response=await fetch("http://127.0.0.1:"+PORT+check.path,{signal:AbortSignal.timeout(5000)});
+   const contentType=response.headers.get("content-type")||"";
+   const content=await response.text();
+   if(!response.ok||!check.type.test(contentType)||!check.content.test(content))throw new Error("HTTP "+response.status+", Content-Type "+contentType+", expected content missing");
+   console.log("STARTUP_SMOKE PASS "+check.path);
+  }catch(error){failed=true;console.error("STARTUP_SMOKE FAIL "+check.path+": "+error.message)}
+ }
+ startupSmokePassed=!failed;
+ console.log("STARTUP_SMOKE "+(startupSmokePassed?"ALL_CHECKS_PASSED":"CHECKS_FAILED"));
+}
+initDb().then(()=>{
+ const server=http.createServer((req,res)=>handle(req,res).catch(e=>{console.error("Request failed:",e.message);if(!res.headersSent)send(res,500,{error:"Внутренняя ошибка сервера."});else res.end()}));
+ server.listen(PORT,"0.0.0.0",()=>{console.log("MY-LEVEL listening on "+PORT);runStartupSmokeChecks().catch(e=>{startupSmokePassed=false;console.error("STARTUP_SMOKE fatal:",e.message)})});
+}).catch(e=>{console.error("Database initialization failed:",e);process.exit(1)});
