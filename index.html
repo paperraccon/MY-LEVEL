@@ -336,6 +336,17 @@ body{background:radial-gradient(ellipse at 15% 0%,#fff 0,transparent 36%),radial
 @media(max-width:1120px){#app .top{grid-template-columns:minmax(145px,1fr) minmax(120px,.8fr) minmax(140px,.9fr)}#app .top-music{grid-column:1/-1}#app .storybook-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#app .hero-side{grid-column:1/-1;grid-template-columns:1fr 1fr}#app .storybook-lower{grid-template-columns:1fr 1fr}#app .goals-card{grid-column:1/-1}}
 @media(max-width:760px){#app .top{grid-template-columns:1fr 1fr;padding:10px}#app .top-level{grid-column:1/-1}#app .top-music{grid-column:1/-1}#app .layout{grid-template-columns:1fr}#app .storybook-sidebar{padding:8px}#app .sidebar-menu{display:flex;overflow-x:auto;gap:5px}#app .storybook-sidebar .navbtn{flex:0 0 auto;width:auto;padding:9px 11px}#app .sidebar-mascot{display:none}#app .storybook-hero{grid-template-columns:1fr;padding:9px}#app .storybook-scene,#app .storybook-room-art{min-height:225px}#app .today-card{margin:-20px 7px 0;padding:19px}#app .hero-side{grid-template-columns:1fr 1fr}#app .storybook-lower{grid-template-columns:1fr}#app .goals-card{grid-column:auto}}
 @media(max-width:430px){#app .top-brand .title{font-size:18px}#app .top-player .avatar{width:38px;height:38px}#app .player-name b{font-size:11px}#app .hero-side{grid-template-columns:1fr 1fr}#app .progress-rings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Final visual pass: use the detailed room scene from the supplied reference. */
+#app .storybook-hero{min-height:360px;grid-template-columns:minmax(0,1.2fr) minmax(250px,1fr) minmax(165px,.62fr);gap:13px;padding:13px}
+#app .storybook-scene{min-height:335px;background:linear-gradient(145deg,#9fc5ed,#f2c6a9);border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff80,0 10px 24px #4b477b20}
+#app .storybook-room-art{min-height:335px;height:100%;object-fit:cover;object-position:50% 48%;filter:drop-shadow(0 12px 14px #4c3b6240)}
+#app .today-card{padding:25px 22px;background:rgba(255,253,250,.97);border:1px solid #fff;box-shadow:0 16px 32px #4b3f7030}
+#app .mini-stat{background:rgba(255,253,250,.97)}
+#app .storybook-sidebar{min-height:calc(100vh - 92px)}
+@media(max-width:1120px){#app .storybook-hero{min-height:0}#app .storybook-scene,#app .storybook-room-art{min-height:285px}}
+@media(max-width:760px){#app .storybook-hero{gap:9px}#app .storybook-scene,#app .storybook-room-art{min-height:245px}#app .today-card{margin:-22px 7px 0}}
+
 </style></head>
 <body><main id="auth" class="wrap auth"><div class="panel"><div class="eyebrow">Личная RPG-система</div><h1>МОЙ ПРАЙМ</h1><p class="muted" id="authHint">Войди в свой аккаунт или используй приглашение.</p>
 <form id="authForm">
