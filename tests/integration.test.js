@@ -1,5 +1,5 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path"),net=require("node:net"),crypto=require("node:crypto");
+const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path"),net=require("node:net");
 const {spawn}=require("node:child_process"),{once}=require("node:events"),{setTimeout:delay}=require("node:timers/promises"),{Client}=require("pg");
 const root=path.resolve(__dirname,".."),databaseUrl=process.env.TEST_DATABASE_URL;
 if(!databaseUrl)throw new Error("TEST_DATABASE_URL is required; integration tests must use an isolated local database.");
@@ -7,7 +7,6 @@ const parsed=new URL(databaseUrl),dbName=decodeURIComponent(parsed.pathname.repl
 if(!["localhost","127.0.0.1","::1"].includes(parsed.hostname)||!/_test$/i.test(dbName))throw new Error("Refusing to run integration tests against a non-local or non-test database.");
 function freePort(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(e=>e?reject(e):resolve(p))})})}
 function cookieFrom(r){const h=r.headers.get("set-cookie")||"",c=h.split(";")[0];assert.match(c,/^my_level_session=/);for(const x of ["HttpOnly","Secure","SameSite=Lax"])assert.ok(h.includes(x),x);return c}
-function cookieToken(c){return decodeURIComponent(c.slice(c.indexOf("=")+1))}
 test("Vector account, daily check-in, permissions and session flows", {timeout:90000}, async t=>{
  const schema="vector_test_"+process.pid+"_"+Date.now(),adminUrl=new URL(databaseUrl);adminUrl.searchParams.delete("options");
  const admin=new Client({connectionString:adminUrl.toString(),ssl:false});await admin.connect();await admin.query('CREATE SCHEMA "'+schema+'"');
