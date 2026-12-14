@@ -339,6 +339,13 @@ async function runStartupSmokeChecks() {
    console.log("STARTUP_SMOKE PASS "+check.path);
   }catch(error){failed=true;console.error("STARTUP_SMOKE FAIL "+check.path+": "+error.message)}
  }
+ try {
+  const { runBrowserSmokeChecks } = require("./tests/browser-smoke");
+  await runBrowserSmokeChecks();
+ } catch(error) {
+  failed=true;
+  console.error("STARTUP_SMOKE browser failure: "+error.message);
+ }
  startupSmokePassed=!failed;
  console.log("STARTUP_SMOKE "+(startupSmokePassed?"ALL_CHECKS_PASSED":"CHECKS_FAILED"));
 }
