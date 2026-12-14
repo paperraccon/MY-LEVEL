@@ -112,3 +112,19 @@ test("storybook illustration is present, referenced, and served as SVG", () => {
   assert.ok(server.includes("runStartupSmokeChecks"), "Server must run smoke checks after startup");
   assert.ok(server.includes("STARTUP_SMOKE "), "Startup smoke result must be logged");
 });
+
+test("prototype-aligned navigation keeps every real app section reachable", () => {
+  const html = read("index.html");
+  const expected = ["home", "profile", "goals", "progress", "achievements", "history", "manager", "help"];
+
+  for (const view of expected) {
+    assert.match(html, new RegExp('data-view="' + view + '"'), "Missing navigation item: " + view);
+    assert.match(html, new RegExp('id="view-' + view + '"'), "Missing app section: " + view);
+  }
+
+  assert.match(html, /help:"\\/help"/);
+  assert.match(html, /sidebar-brand/);
+  assert.match(html, /data-go="profile"/);
+  assert.match(html, /data-go="achievements"/);
+  assert.match(html, /prime-visual-foundation\\.css\\?v=2/);
+});
